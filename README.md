@@ -93,7 +93,7 @@ département.
    `custom_components/` de votre configuration.
 2. Redémarrer Home Assistant.
 
-> Nécessite Home Assistant **2024.11** ou plus récent.
+> Nécessite Home Assistant **2026.8** ou plus récent.
 
 ### Obtenir la clé d'API (gratuite)
 

@@ -52,6 +52,10 @@ _LOGGER = logging.getLogger(__name__)
 # vignette qui les porte toutes deux.
 MAP_KEYS: Final[tuple[str, ...]] = (*PERIODS, COMBINED_MAP)
 
+# Une clé qui expire dans moins de ce délai est signalée dans les réparations :
+# le temps d'en générer une autre avant que les mises à jour ne s'arrêtent.
+KEY_EXPIRY_WARNING: Final = timedelta(days=30)
+
 
 @dataclass(slots=True)
 class PeriodInfo:
@@ -165,6 +169,7 @@ class VigilanceCoordinator(DataUpdateCoordinator[VigilanceData]):
         except VigilanceApiError as err:
             raise UpdateFailed(str(err)) from err
 
+        self._check_key_expiry()
         data = self._parse(payload)
 
         if self.maps_enabled:
@@ -217,6 +222,34 @@ class VigilanceCoordinator(DataUpdateCoordinator[VigilanceData]):
         if self._expired_retry_unsub is not None:
             self._expired_retry_unsub()
             self._expired_retry_unsub = None
+
+    # ── Expiration de la clé ──────────────────────────────────────────────────
+
+    def _check_key_expiry(self) -> None:
+        """Prévenir avant que la clé n'expire, plutôt qu'après.
+
+        Une API Key porte sa date d'expiration (celle choisie à sa création).
+        Expirée, elle déclenche la ré-authentification — mais les capteurs
+        sont alors déjà figés. Trente jours avant, une réparation propose de
+        la remplacer par « Reconfigurer ». Une clé sans date, ou qui n'est pas
+        un JWT lisible, ne signale rien : l'API reste seule juge.
+        """
+        expires = self.api.key_info().expires
+        if expires is None or expires - dt_util.utcnow() > KEY_EXPIRY_WARNING:
+            ir.async_delete_issue(self.hass, DOMAIN, "api_key_expiring")
+            return
+        ir.async_create_issue(
+            self.hass,
+            DOMAIN,
+            "api_key_expiring",
+            is_fixable=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key="api_key_expiring",
+            translation_placeholders={
+                "date": dt_util.as_local(expires).strftime("%d/%m/%Y"),
+            },
+            learn_more_url="https://portail-api.meteofrance.fr/",
+        )
 
     # ── Veille de version ─────────────────────────────────────────────────────
 

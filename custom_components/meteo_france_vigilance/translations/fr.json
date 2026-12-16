@@ -41,7 +41,11 @@
       "invalid_auth": "Clé refusée par Météo France.",
       "unknown_department": "Inconnu du bulletin : {unknown}",
       "nothing_selected": "Choisissez au moins un département ou un territoire d'outre-mer.",
-      "api_key_required": "Une clé d'API est nécessaire pour suivre des départements métropolitains."
+      "api_key_required": "Une clé d'API est nécessaire pour suivre des départements métropolitains.",
+      "api_key_truncated": "Clé incomplète : une API Key compte trois parties séparées par des points et plus de mille caractères. Copiez-la en entier depuis le portail.",
+      "api_key_oauth": "C'est un token OAuth2 (« Generate Token »), valable une heure seulement. Générez une API Key, avec une durée de validité de 0 (illimitée).",
+      "api_key_expired": "Cette clé a expiré. Générez-en une nouvelle sur le portail, avec une durée de validité de 0 (illimitée).",
+      "api_key_not_subscribed": "Cette clé n'est pas abonnée à l'API « DonneesPubliquesVigilance ». Abonnez votre application à cette API sur le portail, puis générez une nouvelle clé."
     },
     "abort": {
       "reauth_successful": "La clé a été remplacée.",
@@ -75,7 +79,11 @@
       "invalid_auth": "Clé refusée par Météo France.",
       "unknown_department": "Inconnu du bulletin : {unknown}",
       "nothing_selected": "Choisissez au moins un département ou un territoire d'outre-mer.",
-      "api_key_required": "Une clé d'API est nécessaire pour suivre des départements métropolitains."
+      "api_key_required": "Une clé d'API est nécessaire pour suivre des départements métropolitains.",
+      "api_key_truncated": "Clé incomplète : une API Key compte trois parties séparées par des points et plus de mille caractères. Copiez-la en entier depuis le portail.",
+      "api_key_oauth": "C'est un token OAuth2 (« Generate Token »), valable une heure seulement. Générez une API Key, avec une durée de validité de 0 (illimitée).",
+      "api_key_expired": "Cette clé a expiré. Générez-en une nouvelle sur le portail, avec une durée de validité de 0 (illimitée).",
+      "api_key_not_subscribed": "Cette clé n'est pas abonnée à l'API « DonneesPubliquesVigilance ». Abonnez votre application à cette API sur le portail, puis générez une nouvelle clé."
     }
   },
   "entity": {
@@ -137,6 +145,10 @@
     "unsupported_vigilance_version": {
       "title": "Version de vigilance inconnue ({reported})",
       "description": "Météo France publie désormais le bulletin en vigilance {reported}, alors que cette version du composant est écrite pour la {supported}. Les mises à jour continuent, mais les nouveaux phénomènes ou couleurs seront affichés de façon générique. Vérifiez si une mise à jour de l'intégration est disponible."
+    },
+    "api_key_expiring": {
+      "title": "La clé d'API Météo France expire le {date}",
+      "description": "La clé d'API utilisée par Vigilance Météo France expire le {date}. Passé cette date, les mises à jour s'arrêteront. Générez une nouvelle API Key sur le portail Météo France, avec une durée de validité de 0 (illimitée), puis remplacez-la dans Paramètres > Appareils et services > Vigilance Météo France > Reconfigurer."
     }
   }
 }

@@ -1,5 +1,45 @@
 # Changelog
 
+## 2.4.0 — 2026-12-16
+
+### Nouveautés
+
+- **Une clé refusée dit pourquoi** : au lieu de « Clé refusée par Météo
+  France », le formulaire nomme la cause quand la clé la révèle. La clé peut
+  être incomplète (coupée au copier-coller), être un token OAuth2 (« Generate
+  Token », valable une heure) au lieu d'une API Key, avoir expiré, ou ne pas
+  être abonnée à l'API « DonneesPubliquesVigilance ». C'est Météo France qui
+  décide : une clé qu'il accepte n'est jamais refusée.
+- **Prévenu avant l'expiration de la clé** : trente jours avant que la clé
+  n'expire, une réparation l'annonce dans Paramètres > Réparations, avec sa
+  date, le temps de la remplacer par « Reconfigurer » avant que les mises à
+  jour ne s'arrêtent.
+- Une clé collée avec son préfixe « Bearer » est enregistrée sans lui.
+
+### Corrections
+
+- **Des journaux qui disent pourquoi Météo France refuse** : le journal
+  n'indiquait que le statut HTTP (« HTTP 401 », « HTTP 500 »), sans dire si
+  la clé manquait, était fausse ou expirée, ou si c'était le serveur de
+  Météo France qui était en pause. Il donne désormais le code renvoyé par
+  Météo France et sa signification, par exemple :
+  `HTTP 401, 900901 Invalid Credentials (clé invalide, expirée ou incomplète)`
+  ou `HTTP 500, 303001 Runtime Error (serveur Vigilance suspendu par la
+  passerelle Météo France)`. Une clé refusée à la saisie est aussi notée dans
+  le journal, avec sa raison.
+- **Plus d'avertissement `via_device` au démarrage** : Home Assistant
+  signalait que l'intégration rattachait ses départements à l'appareil
+  « Vigilance Météo France » d'une façon qui cessera de fonctionner en
+  2027.8. Le rattachement utilise désormais la nouvelle méthode. L'appareil
+  « Vigilance Météo France » est maintenant créé dans tous les cas, même sans
+  les cartes nationales ou avec l'outre-mer seul.
+
+### À savoir avant de mettre à jour
+
+- **Home Assistant 2026.8 minimum** (au lieu de 2024.11) : la nouvelle
+  méthode de rattachement des appareils n'existe pas avant. Sur une version
+  plus ancienne, restez en 2.3.3 ou mettez d'abord Home Assistant à jour.
+
 ## 2.3.3 — 2026-11-25
 
 ### Corrections

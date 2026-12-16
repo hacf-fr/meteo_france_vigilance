@@ -47,6 +47,7 @@ from .const import (
 )
 from .coordinator import VigilanceCoordinator
 from .coordinator_om import VigilanceOmCoordinator
+from .entity import hub_device_fields
 from .frontend import JSModuleRegistration
 
 _LOGGER = logging.getLogger(__name__)
@@ -67,6 +68,8 @@ class VigilanceRuntime:
 
     metropole: VigilanceCoordinator | None = None
     outre_mer: VigilanceOmCoordinator | None = None
+    # L'id de registre de l'appareil de l'entrée, parent des départements.
+    hub_device_id: str | None = None
 
     @property
     def coordinators(self) -> list[VigilanceCoordinator | VigilanceOmCoordinator]:
@@ -147,6 +150,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: VigilanceConfigEntry) ->
     if options.get(CONF_BASINS):
         runtime.outre_mer = VigilanceOmCoordinator(hass, entry)
         await runtime.outre_mer.async_config_entry_first_refresh()
+
+    # L'appareil de l'entrée est enregistré avant les entités : les
+    # départements le désignent par son id de registre, qui doit donc exister
+    # avant eux — même sans vignette pour le créer, ou avec l'outre-mer seul.
+    hub = dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id, **hub_device_fields(entry)
+    )
+    runtime.hub_device_id = hub.id
 
     entry.runtime_data = runtime
     _async_remove_stale_littoral(hass, entry, options)

@@ -41,7 +41,11 @@
       "invalid_auth": "Key refused by Météo France.",
       "unknown_department": "Unknown to the bulletin: {unknown}",
       "nothing_selected": "Choose at least one department or overseas territory.",
-      "api_key_required": "An API key is needed to follow mainland departments."
+      "api_key_required": "An API key is needed to follow mainland departments.",
+      "api_key_truncated": "Incomplete key: an API Key has three parts separated by dots and more than a thousand characters. Copy it in full from the portal.",
+      "api_key_oauth": "This is an OAuth2 token (“Generate Token”), valid for one hour only. Generate an API Key instead, with a validity period of 0 (unlimited).",
+      "api_key_expired": "This key has expired. Generate a new one on the portal, with a validity period of 0 (unlimited).",
+      "api_key_not_subscribed": "This key is not subscribed to the “DonneesPubliquesVigilance” API. Subscribe your application to this API on the portal, then generate a new key."
     },
     "abort": {
       "reauth_successful": "The key has been replaced.",
@@ -75,7 +79,11 @@
       "invalid_auth": "Key refused by Météo France.",
       "unknown_department": "Unknown to the bulletin: {unknown}",
       "nothing_selected": "Choose at least one department or overseas territory.",
-      "api_key_required": "An API key is needed to follow mainland departments."
+      "api_key_required": "An API key is needed to follow mainland departments.",
+      "api_key_truncated": "Incomplete key: an API Key has three parts separated by dots and more than a thousand characters. Copy it in full from the portal.",
+      "api_key_oauth": "This is an OAuth2 token (“Generate Token”), valid for one hour only. Generate an API Key instead, with a validity period of 0 (unlimited).",
+      "api_key_expired": "This key has expired. Generate a new one on the portal, with a validity period of 0 (unlimited).",
+      "api_key_not_subscribed": "This key is not subscribed to the “DonneesPubliquesVigilance” API. Subscribe your application to this API on the portal, then generate a new key."
     }
   },
   "entity": {
@@ -137,6 +145,10 @@
     "unsupported_vigilance_version": {
       "title": "Unknown vigilance version ({reported})",
       "description": "Météo France now publishes the bulletin in vigilance version {reported}, while this version of the integration was written for {supported}. Updates keep coming, but new phenomena or colors may be shown generically. Check whether an integration update is available."
+    },
+    "api_key_expiring": {
+      "title": "The Météo-France API key expires on {date}",
+      "description": "The API key used by Vigilance Météo France expires on {date}. After that date, updates will stop. Generate a new API Key on the Météo-France portal, with a validity period of 0 (unlimited), then replace it in Settings > Devices & services > Vigilance Météo France > Reconfigure."
     }
   }
 }

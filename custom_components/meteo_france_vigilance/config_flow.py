@@ -34,7 +34,16 @@ from homeassistant.helpers.selector import (
     TextSelectorType,
 )
 
-from .api import VigilanceApi, VigilanceApiError, VigilanceAuthError
+from .api import (
+    KEY_EXPIRED,
+    KEY_NOT_API_KEY,
+    KEY_NOT_SUBSCRIBED,
+    KEY_TRUNCATED,
+    VigilanceApi,
+    VigilanceApiError,
+    VigilanceAuthError,
+    clean_api_key,
+)
 from .const import (
     BASINS,
     CONF_API_KEY,
@@ -52,6 +61,14 @@ from .const import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+# Une clé refusée par Météo France, selon ce qu'elle révèle d'elle-même.
+AUTH_ERRORS: dict[str | None, str] = {
+    KEY_TRUNCATED: "api_key_truncated",
+    KEY_NOT_API_KEY: "api_key_oauth",
+    KEY_EXPIRED: "api_key_expired",
+    KEY_NOT_SUBSCRIBED: "api_key_not_subscribed",
+}
 
 # Les départements proposés, dans l'ordre des codes. En sont exclus :
 # « FRA » — le national est déjà porté par les deux cartes, un capteur
@@ -177,8 +194,11 @@ async def _async_validate(
     api = VigilanceApi(async_get_clientsession(hass), api_key, retries=1)
     try:
         payload = await api.async_get_bulletin()
-    except VigilanceAuthError:
-        return {"base": "invalid_auth"}, []
+    except VigilanceAuthError as err:
+        # Le journal garde le code de la passerelle ; le formulaire dit la
+        # cause quand la clé la révèle, « clé refusée » sinon.
+        _LOGGER.warning("%s", err)
+        return {"base": AUTH_ERRORS.get(err.key_info.problem, "invalid_auth")}, []
     except VigilanceApiError as err:
         _LOGGER.debug("Vérification de la clé impossible : %s", err)
         return {"base": "cannot_connect"}, []
@@ -223,7 +243,7 @@ class VigilanceConfigFlow(ConfigFlow, domain=DOMAIN):
                 return self.async_create_entry(
                     title="Vigilance Météo France",
                     data={
-                        CONF_API_KEY: user_input.get(CONF_API_KEY, "").strip(),
+                        CONF_API_KEY: clean_api_key(user_input.get(CONF_API_KEY, "")),
                         CONF_DEPARTMENTS: departments,
                         CONF_BASINS: basins,
                     },
@@ -282,7 +302,7 @@ class VigilanceConfigFlow(ConfigFlow, domain=DOMAIN):
                     entry,
                     data={
                         **entry.data,
-                        CONF_API_KEY: user_input[CONF_API_KEY].strip(),
+                        CONF_API_KEY: clean_api_key(user_input[CONF_API_KEY]),
                     },
                 )
 
@@ -316,7 +336,9 @@ class VigilanceConfigFlow(ConfigFlow, domain=DOMAIN):
             if not errors:
                 return self.async_update_reload_and_abort(
                     entry,
-                    data_updates={CONF_API_KEY: user_input[CONF_API_KEY].strip()},
+                    data_updates={
+                        CONF_API_KEY: clean_api_key(user_input[CONF_API_KEY])
+                    },
                 )
 
         return self.async_show_form(

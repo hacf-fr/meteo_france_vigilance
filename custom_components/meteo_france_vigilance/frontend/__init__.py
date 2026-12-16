@@ -16,6 +16,7 @@ import logging
 from pathlib import Path
 
 from homeassistant.components.http import StaticPathConfig
+from homeassistant.components.lovelace.const import LOVELACE_DATA
 from homeassistant.core import HomeAssistant
 from homeassistant.loader import async_get_integration
 
@@ -26,11 +27,6 @@ from ..const import (
     JSMODULES,
     URL_BASE,
 )
-
-try:  # Home Assistant 2024.11 et suivants
-    from homeassistant.components.lovelace.const import LOVELACE_DATA
-except ImportError:  # pragma: no cover - cœurs plus anciens
-    LOVELACE_DATA = "lovelace"
 
 _LOGGER = logging.getLogger(__name__)
 

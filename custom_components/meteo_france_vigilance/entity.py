@@ -8,6 +8,8 @@ nommés, au lieu d'une liste de six capteurs à distinguer par leur nom.
 
 from __future__ import annotations
 
+from typing import Any
+
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
@@ -16,16 +18,33 @@ from .const import BASINS, DOMAIN, department_name, littoral_parent
 from .coordinator import VigilanceCoordinator
 
 
+def hub_device_fields(entry: ConfigEntry) -> dict[str, Any]:
+    """L'appareil de l'entrée, en arguments nommés.
+
+    Partagés par `DeviceInfo` (les vignettes) et par `async_get_or_create`
+    (l'enregistrement au démarrage), qui acceptent les mêmes noms.
+    """
+    return {
+        "identifiers": {(DOMAIN, entry.entry_id)},
+        "name": "Vigilance Météo France",
+        "manufacturer": "Météo France",
+        "model": "DPVigilance V6",
+        "entry_type": DeviceEntryType.SERVICE,
+        "configuration_url": "https://vigilance.meteofrance.fr/fr",
+    }
+
+
 def hub_device_info(entry: ConfigEntry) -> DeviceInfo:
     """L'appareil de l'entrée elle-même : la source, et ses cartes."""
-    return DeviceInfo(
-        identifiers={(DOMAIN, entry.entry_id)},
-        name="Vigilance Météo France",
-        manufacturer="Météo France",
-        model="DPVigilance V6",
-        entry_type=DeviceEntryType.SERVICE,
-        configuration_url="https://vigilance.meteofrance.fr/fr",
-    )
+    return DeviceInfo(**hub_device_fields(entry))
+
+
+def _hub_device_id(entry: ConfigEntry) -> str:
+    """L'id de registre de l'appareil de l'entrée, parent des départements.
+
+    Enregistré par `async_setup_entry` avant la création des entités.
+    """
+    return entry.runtime_data.hub_device_id
 
 
 def department_device_info(entry: ConfigEntry, code: str) -> DeviceInfo:
@@ -41,7 +60,7 @@ def department_device_info(entry: ConfigEntry, code: str) -> DeviceInfo:
             manufacturer="Météo France",
             model="Vigilance outre-mer",
             entry_type=DeviceEntryType.SERVICE,
-            via_device=(DOMAIN, entry.entry_id),
+            via_device_id=_hub_device_id(entry),
             configuration_url=(
                 f"https://vigilance.meteofrance.fr/fr/{page}"
                 if page
@@ -58,7 +77,7 @@ def department_device_info(entry: ConfigEntry, code: str) -> DeviceInfo:
         manufacturer="Météo France",
         model=f"Zone littorale {code}" if parent else f"Département {code}",
         entry_type=DeviceEntryType.SERVICE,
-        via_device=(DOMAIN, entry.entry_id),
+        via_device_id=_hub_device_id(entry),
         configuration_url=f"https://vigilance.meteofrance.fr/fr/{parent or code}",
     )
 
