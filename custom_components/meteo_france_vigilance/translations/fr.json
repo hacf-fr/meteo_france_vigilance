@@ -18,7 +18,7 @@
           "littoral": "Météo France publie le phénomène vagues-submersion sur la zone littorale, pas sur le département. Cochée, cette case ajoute un appareil « Littoral » avec son propre niveau pour chaque département côtier suivi. Sans effet pour un département sans façade maritime. Une zone littorale saisie à la main sans son département reste suivie que la case soit cochée ou non.",
           "maps": "Les deux vignettes nationales, aujourd'hui et demain, publiées en images. Métropole uniquement.",
           "scan_interval": "Le bulletin est réémis à 6 h et 16 h, et corrigé entre-temps en cas d'aggravation.",
-          "basins": "Guadeloupe, Martinique, Guyane, La Réunion, Mayotte, Saint-Martin et Saint-Barthélemy. Aucune clé n'est nécessaire pour ces territoires : leurs données proviennent du site de vigilance de Météo France, et non de l'API publique — Météo France n'en publie pas pour l'outre-mer. Cet accès n'est pas contractuel et peut changer sans préavis."
+          "basins": "Guadeloupe, Martinique, Guyane, La Réunion, Mayotte, Saint-Martin et Saint-Barthélemy, Saint-Pierre-et-Miquelon, Polynésie française, Nouvelle-Calédonie. Aucune clé n'est nécessaire pour ces territoires : leurs données proviennent du site de vigilance de Météo France, et non de l'API publique — Météo France n'en publie pas pour l'outre-mer. Cet accès n'est pas contractuel et peut changer sans préavis."
         }
       },
       "reauth_confirm": {
@@ -70,7 +70,7 @@
           "littoral": "Météo France publie le phénomène vagues-submersion sur la zone littorale, pas sur le département. Cochée, cette case ajoute un appareil « Littoral » avec son propre niveau pour chaque département côtier suivi. Sans effet pour un département sans façade maritime. Une zone littorale saisie à la main sans son département reste suivie que la case soit cochée ou non.",
           "maps": "Les deux vignettes nationales, aujourd'hui et demain, publiées en images. Métropole uniquement.",
           "scan_interval": "Le bulletin est réémis à 6 h et 16 h, et corrigé entre-temps en cas d'aggravation.",
-          "basins": "Guadeloupe, Martinique, Guyane, La Réunion, Mayotte, Saint-Martin et Saint-Barthélemy. Aucune clé n'est nécessaire pour ces territoires : leurs données proviennent du site de vigilance de Météo France, et non de l'API publique — Météo France n'en publie pas pour l'outre-mer. Cet accès n'est pas contractuel et peut changer sans préavis."
+          "basins": "Guadeloupe, Martinique, Guyane, La Réunion, Mayotte, Saint-Martin et Saint-Barthélemy, Saint-Pierre-et-Miquelon, Polynésie française, Nouvelle-Calédonie. Aucune clé n'est nécessaire pour ces territoires : leurs données proviennent du site de vigilance de Météo France, et non de l'API publique — Météo France n'en publie pas pour l'outre-mer. Cet accès n'est pas contractuel et peut changer sans préavis."
         }
       }
     },

@@ -144,6 +144,11 @@ COLOR_SLUGS: Final[list[str]] = [COLORS[i]["slug"] for i in sorted(COLORS)]
 SCALE_METROPOLE: Final = "metropole"
 SCALE_ANTILLES: Final = "antilles"
 SCALE_INDIAN: Final = "indian_ocean"
+# Les trois collectivités ont chacune leurs numéros de phénomènes, mais le
+# même barème en quatre couleurs que la métropole.
+SCALE_SPM: Final = "saint_pierre"
+SCALE_POLYNESIA: Final = "polynesia"
+SCALE_CALEDONIA: Final = "new_caledonia"
 
 # Bassins outre-mer, par identifiant de domaine de l'API.
 # `page` est l'adresse du bassin sur vigilance.meteofrance.fr, vérifiée une à
@@ -176,6 +181,25 @@ BASINS: Final[dict[str, dict[str, Any]]] = {
         "scale": SCALE_ANTILLES,
         "page": None,
     },
+    # Les collectivités du Pacifique et de l'Atlantique nord : le service les
+    # publie, le site n'en montre aucune (pas de page), et aucun de leurs
+    # dictionnaires ne connaît de phénomène « cyclone » — leur alerte
+    # cyclonique, quand elle existe, relève des autorités locales.
+    "VIGI975": {
+        "name": "Saint-Pierre-et-Miquelon",
+        "scale": SCALE_SPM,
+        "page": None,
+    },
+    "VIGI987": {
+        "name": "Polynésie française",
+        "scale": SCALE_POLYNESIA,
+        "page": None,
+    },
+    "VIGI988": {
+        "name": "Nouvelle-Calédonie",
+        "scale": SCALE_CALEDONIA,
+        "page": None,
+    },
 }
 
 # Un phénomène outre-mer retrouve le `slug` de son équivalent métropolitain
@@ -186,7 +210,28 @@ BASINS: Final[dict[str, dict[str, Any]]] = {
 # `rain` croirait exclure les orages. Il porte donc son propre slug.
 PHENOMENA_BY_SCALE: Final[dict[str, dict[int, str]]] = {
     SCALE_ANTILLES: {1: "wind", 2: "rain_thunderstorm", 9: "wave", 10: "cyclone"},
-    SCALE_INDIAN: {1: "wind", 12: "rain_thunderstorm", 9: "wave", 10: "cyclone"},
+    # Le 6, « Fortes chaleurs », est la canicule de la métropole.
+    SCALE_INDIAN: {
+        1: "wind",
+        6: "heat",
+        9: "wave",
+        10: "cyclone",
+        12: "rain_thunderstorm",
+    },
+    # Saint-Pierre-et-Miquelon sépare la neige du verglas, que la métropole
+    # réunit : la neige garde `snow`, le verglas a le sien.
+    SCALE_SPM: {
+        1: "wind",
+        2: "rain_thunderstorm",
+        8: "dangerous_sea",
+        18: "snow",
+        19: "ice",
+    },
+    # La Polynésie sépare au contraire pluies et orages, comme la métropole.
+    SCALE_POLYNESIA: {1: "wind", 2: "rain", 3: "thunderstorm", 9: "wave"},
+    # Le 9 n'est pas dans le dictionnaire calédonien, mais le bulletin le
+    # publie : c'est le numéro des vagues-submersion partout ailleurs.
+    SCALE_CALEDONIA: {1: "wind", 9: "wave", 11: "swell", 12: "rain_thunderstorm"},
 }
 
 # Les phénomènes que l'outre-mer connaît et la métropole non.
@@ -201,6 +246,21 @@ OM_PHENOMENA: Final[dict[str, dict[str, str]]] = {
         "name": "Fortes pluies et orages",
         "icon": "mdi:weather-lightning-rainy",
     },
+    "dangerous_sea": {
+        "slug": "dangerous_sea",
+        "name": "Mer dangereuse à la côte",
+        "icon": "mdi:waves",
+    },
+    "swell": {
+        "slug": "swell",
+        "name": "Forte houle",
+        "icon": "mdi:wave",
+    },
+    "ice": {
+        "slug": "ice",
+        "name": "Verglas",
+        "icon": "mdi:car-traction-control",
+    },
 }
 
 # Normalisation d'un niveau de bassin vers les quatre couleurs de la
@@ -208,8 +268,11 @@ OM_PHENOMENA: Final[dict[str, dict[str, str]]] = {
 #
 # Échelle publiée par Météo France aux Antilles : jaune, orange, rouge, puis
 # violet « confinez-vous » et gris « restez prudent », ces deux derniers
-# réservés aux cyclones. Le violet et le gris sont donc au-dessus du rouge et
-# s'y ramènent : dans les deux cas la consigne est de ne pas sortir.
+# réservés aux cyclones. Le violet est au-dessus du rouge et s'y ramène : la
+# consigne est de ne pas sortir. Le gris vient après, dans le temps comme en
+# gravité : le cyclone est passé, il reste des dangers (fils tombés,
+# inondations). Le dictionnaire du service le place au niveau 1,5, entre le
+# vert et le jaune ; il se ramène au jaune, « soyez attentifs ».
 #
 # Le bleu (0) n'appartient pas à l'échelle publique — c'est une valeur
 # technique de l'API, comprise comme « pas de vigilance particulière » et
@@ -220,6 +283,18 @@ OM_PHENOMENA: Final[dict[str, dict[str, str]]] = {
 # barème de la Réunion faisait des niveaux 3 et 4 un orange et un rouge
 # « hachurés », doublés d'une menace cyclonique ; Météo France l'a abandonné,
 # et Mayotte publie déjà ce barème-ci.
+#
+# Les trois collectivités publient les quatre couleurs de la métropole, sous
+# les mêmes numéros. La Nouvelle-Calédonie y ajoute un « sépia » (99) que rien
+# ne documente et qu'aucun bulletin n'a encore porté : il n'est pas traduit
+# ici, pour qu'un capteur dise « inconnu » plutôt qu'une couleur inventée.
+_FOUR_COLORS: Final[dict[int, dict[str, str | None]]] = {
+    1: {"color": "green", "native": None, "name": "Vert"},
+    2: {"color": "yellow", "native": None, "name": "Jaune"},
+    3: {"color": "orange", "native": None, "name": "Orange"},
+    4: {"color": "red", "native": None, "name": "Rouge"},
+}
+
 COLORS_BY_SCALE: Final[dict[str, dict[int, dict[str, str | None]]]] = {
     SCALE_ANTILLES: {
         # Le descriptif technique est explicite : « 1 : vert ("-1" pour le
@@ -234,7 +309,7 @@ COLORS_BY_SCALE: Final[dict[str, dict[int, dict[str, str | None]]]] = {
         3: {"color": "orange", "native": None, "name": "Orange"},
         4: {"color": "red", "native": None, "name": "Rouge"},
         5: {"color": "red", "native": "purple", "name": "Violet"},
-        6: {"color": "red", "native": "grey", "name": "Gris"},
+        6: {"color": "yellow", "native": "grey", "name": "Gris"},
     },
     SCALE_INDIAN: {
         -1: {"color": "green", "native": None, "name": "Vert"},
@@ -242,12 +317,16 @@ COLORS_BY_SCALE: Final[dict[str, dict[int, dict[str, str | None]]]] = {
         2: {"color": "yellow", "native": None, "name": "Jaune"},
         3: {"color": "orange", "native": None, "name": "Orange"},
         4: {"color": "red", "native": None, "name": "Rouge"},
-        6: {"color": "green", "native": "blue_grey", "name": "Bleu-gris"},
+        # La phase de sauvegarde, comme le gris des Antilles : même jaune.
+        6: {"color": "yellow", "native": "blue_grey", "name": "Bleu-gris"},
         7: {"color": "yellow", "native": "pre_alert", "name": "Pré-alerte"},
         8: {"color": "orange", "native": None, "name": "Orange"},
         9: {"color": "red", "native": None, "name": "Rouge"},
         10: {"color": "red", "native": "purple", "name": "Violet"},
     },
+    SCALE_SPM: _FOUR_COLORS,
+    SCALE_POLYNESIA: _FOUR_COLORS,
+    SCALE_CALEDONIA: _FOUR_COLORS,
 }
 
 # Teintes des niveaux que la métropole ne connaît pas. Les quatre couleurs
@@ -322,7 +401,7 @@ def scale_color(scale: str, color_id: int | None) -> dict[str, Any] | None:
 
     Renvoie la couleur normalisée, le nom du niveau réel et sa teinte, ou None
     si l'identifiant est inconnu de l'échelle — auquel cas le capteur passe à
-    « inconnu » plutôt que d'inventer une couleur, et une réparation le dit.
+    « inconnu » plutôt que d'inventer une couleur, et le journal le dit.
     """
     if scale == SCALE_METROPOLE:
         found = COLORS.get(color_id) if color_id else None

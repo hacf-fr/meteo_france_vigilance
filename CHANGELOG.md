@@ -1,5 +1,65 @@
 # Changelog
 
+## 2.5.0 — 2026-12-17
+
+### Nouveautés
+
+- **Trois territoires de plus** : Saint-Pierre-et-Miquelon, la Polynésie
+  française et la Nouvelle-Calédonie, sans clé d'API comme les autres. La
+  carte dessine leurs contours ; pour la Polynésie, Tahiti et Moorea en grand
+  et un point par île des autres archipels. Leurs phénomènes propres ont leur
+  `slug` : `swell` (forte houle), `dangerous_sea` (mer dangereuse à la côte),
+  `ice` (verglas). Merci à [Axel Duviella](https://github.com/Axellum), dont
+  l'intégration [vigie-api](https://github.com/Axellum/vigie-api) nous a fait
+  découvrir ces trois territoires.
+- **Correspondance des couleurs dans le README** : un tableau donne, pour
+  chaque niveau publié et chaque bassin, son numéro, l'état du capteur et
+  `color_native`.
+- **Le texte du bulletin outre-mer** : l'attribut `comment` restait vide aux
+  Antilles, ce bulletin rangeant son texte autrement que celui de Mayotte. Il
+  est lu partout, titres de paragraphe compris.
+- **Masquer le titre, écrit dans l'éditeur** ([#4](https://github.com/hacf-fr/meteo_france_vigilance/issues/4)) :
+  une espace comme titre le masque, et l'éditeur le dit maintenant sous le
+  champ « Titre ». Vider le champ redonne toujours le titre par défaut.
+- **L'icône du capteur dès le jaune** ([#4](https://github.com/hacf-fr/meteo_france_vigilance/issues/4)) :
+  un capteur jaune affichait le bouclier « rien à signaler ». Il montre
+  désormais le phénomène en cause, comme en orange et en rouge. Pour lister
+  les phénomènes jaunes, `alerts` gardant l'orange et le rouge, le README
+  donne un capteur prêt à copier.
+
+### Changement de comportement
+
+- **La phase de sauvegarde passe au jaune** : après le passage d'un cyclone,
+  quand le pire est passé mais qu'il reste des dangers, le même moment donnait
+  un état différent selon le territoire. Le gris des Antilles était ramené au
+  rouge, et une automatisation « alerte rouge » se déclenchait encore après le
+  cyclone ; le bleu-gris de la Réunion et de Mayotte était ramené au vert. Les
+  deux sont maintenant jaunes. `color_native` garde `grey` ou `blue_grey`, la
+  carte garde leur teinte, et le capteur de phase cyclonique dit toujours
+  « Phase de sauvegarde ». Conséquence aux Antilles : `alerts` ne contient plus
+  le gris, et une carte en `alert_only` s'efface pendant cette phase.
+
+### Corrections
+
+- **Un niveau inconnu outre-mer se signale** : un phénomène ou un niveau de
+  couleur absent des tables s'affichait sans que rien ne dise pourquoi. Comme
+  en métropole, un avertissement dans le journal nomme le territoire et le
+  numéro publié, une fois par session.
+- **« Fortes chaleurs » à la Réunion et à Mayotte** : ce phénomène portait le
+  `slug` `unknown` et l'icône d'un phénomène inconnu. Il a maintenant ceux de
+  la canicule (`heat`).
+- **L'ordre des phénomènes outre-mer** : `phenomena` se triait par numéro de
+  couleur, qui outre-mer ne dit pas la gravité. À la Réunion et à Mayotte, un
+  phénomène en bleu-gris (phase de sauvegarde) passait devant un rouge, et la
+  carte le montrait en premier. Le tri suit désormais la couleur : rouge,
+  orange, jaune, vert, puis un niveau inconnu ; à couleur égale, le violet
+  passe devant le rouge ordinaire, et la phase de sauvegarde après le jaune.
+- **Un département ou un territoire retiré disparaît vraiment** : son appareil
+  restait dans Home Assistant après son retrait des options. Seules les zones
+  littorales étaient nettoyées. Ceux laissés par d'anciens retraits partent au
+  premier démarrage. Le retrait utilise aussi la méthode actuelle de Home
+  Assistant, l'ancienne devant cesser de fonctionner en 2027.8.
+
 ## 2.4.0 — 2026-12-16
 
 ### Nouveautés

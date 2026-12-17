@@ -150,10 +150,14 @@ class VigilanceSensor(VigilanceEntity, SensorEntity):
 
         Une icône fixe dirait la même chose en jaune qu'en rouge ; celle-ci dit
         d'un coup d'œil *ce qui* est annoncé, ce que la couleur seule ne dit pas.
+        Dès le jaune : un bouclier « rien à signaler » sur un capteur jaune
+        dirait le contraire de son état.
         """
-        alerts = self._state.get("alerts") or []
-        if alerts:
-            return str(alerts[0]["icon"])
+        # `phenomena` est trié du plus grave au moins grave : le premier dit
+        # tout. Un niveau inconnu (sans couleur) n'est pas « rien à signaler ».
+        phenomena = self._state.get("phenomena") or []
+        if phenomena and phenomena[0].get("color") != "green":
+            return str(phenomena[0]["icon"])
         return "mdi:shield-check-outline"
 
     @property

@@ -134,6 +134,13 @@ ramènent tous deux à `red`**, donc un passage de violet à gris ne change pas
 l'état du capteur principal. Il change `color_native`, et le capteur de phase
 cyclonique, lui, bouge.
 
+> **Révisé en décembre 2026** : le gris se ramène désormais au **jaune**. Le
+> dictionnaire du service le place au niveau 1,5, entre le vert et le jaune,
+> et les consignes officielles en font la fin de l'épisode : le cyclone est
+> passé, il reste des dangers. Un passage de violet à gris fait donc passer le
+> capteur de `red` à `yellow`. Le bleu-gris de l'océan Indien, la même phase,
+> se ramène lui aussi au jaune.
+
 Vérifié auprès de Météo France avant de figer les tables : aux Antilles, le
 violet est « confinez-vous » et le gris « restez prudent » — tous deux
 au-dessus du rouge, d'où leur normalisation vers `red`. Le bleu (0) n'existe

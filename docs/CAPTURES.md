@@ -25,6 +25,8 @@ chrome --headless=new --disable-gpu --allow-file-access-from-files \
 | `outre-mer` | les six territoires, un état chacun | 980,1120 |
 | `outre-mer-compact` | les six territoires empilés en compact | 470,600 |
 | `outre-mer-chrono` | chronologie d'une alerte cyclonique | 470,330 |
+| `collectivites` | Saint-Pierre-et-Miquelon, Polynésie, Nouvelle-Calédonie | 980,560 |
+| `collectivites-compact` | les trois empilées en compact | 470,300 |
 | `littoral` | la Gironde sans puis avec sa zone littorale, en duo | 840,600 |
 | `littoral&layout=focus` | la même, en focus → `littoral-focus-<mode>.png` | 840,560 |
 | `littoral&layout=compact` | la même, en compact → `littoral-compact-<mode>.png` | 840,170 |

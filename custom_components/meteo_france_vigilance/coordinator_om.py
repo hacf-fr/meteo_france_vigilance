@@ -32,6 +32,7 @@ from .const import (
     CYCLONE_PHASES,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
+    UNKNOWN_PHENOMENON,
     basin_has_cyclone,
     basin_scale,
     scale_color,
@@ -60,6 +61,8 @@ class VigilanceOmCoordinator(DataUpdateCoordinator[VigilanceData]):
         # gardés : ils ne changent pas d'un quart d'heure à l'autre, et le
         # composant doit tenir sans eux.
         self._labels: dict[str, dict[int, str]] = {}
+        # Les nouveautés déjà signalées, pour ne les dire qu'une fois.
+        self._reported: set[str] = set()
 
         super().__init__(
             hass,
@@ -143,7 +146,8 @@ class VigilanceOmCoordinator(DataUpdateCoordinator[VigilanceData]):
             for item in payload.get("phenomenons_items") or []
         ]
         # Le plus grave en tête, comme en métropole : l'ordre du service varie.
-        phenomena.sort(key=lambda p: (-(p["color_id"] or 0), p["phenomenon_id"]))
+        phenomena.sort(key=_severity)
+        self._check_novelties(code, phenomena)
 
         return {
             OM_PERIOD: {
@@ -225,6 +229,41 @@ class VigilanceOmCoordinator(DataUpdateCoordinator[VigilanceData]):
             "timeline": slots,
         }
 
+    def _check_novelties(self, code: str, phenomena: list[dict[str, Any]]) -> None:
+        """Dire, une fois, un phénomène ou un niveau que les tables ignorent.
+
+        Comme en métropole : le capteur passe à « inconnu » sans rien casser,
+        et le journal dit pourquoi — le « sépia » calédonien, par exemple, que
+        rien ne documente encore.
+        """
+        for p in phenomena:
+            if p["slug"] == UNKNOWN_PHENOMENON["slug"]:
+                self._warn_once(
+                    f"{code}:phenomenon:{p['phenomenon_id']}",
+                    "%s : phénomène %s inconnu de ce composant — affiché « %s ». "
+                    "Signalez-le sur le dépôt",
+                    code,
+                    p["phenomenon_id"],
+                    p["phenomenon"],
+                )
+            if p["color_id"] is not None and p["color"] is None:
+                self._warn_once(
+                    f"{code}:color:{p['color_id']}",
+                    "%s : niveau de couleur %s inconnu de ce composant "
+                    "(phénomène %s), affiché sans couleur. Signalez-le sur le "
+                    "dépôt",
+                    code,
+                    p["color_id"],
+                    p["phenomenon_id"],
+                )
+
+    def _warn_once(self, key: str, message: str, *args: Any) -> None:
+        """Avertir une seule fois par nouveauté et par session."""
+        if key in self._reported:
+            return
+        self._reported.add(key)
+        _LOGGER.warning(message, *args)
+
     @staticmethod
     def _cyclone_phase(
         code: str, scale: str, phenomena: list[dict[str, Any]]
@@ -244,6 +283,31 @@ class VigilanceOmCoordinator(DataUpdateCoordinator[VigilanceData]):
         return phases.get(cyclone["color_id"], "none")
 
 
+# La gravité d'un phénomène, pour le tri. Pas son numéro de couleur : outre-mer
+# il ne dit pas la gravité — le bleu-gris de la Réunion (6, phase de
+# sauvegarde) passerait devant un rouge (4), le « sépia » calédonien (99),
+# dont on ignore le sens, devant tout. On trie donc par couleur normalisée, un
+# niveau inconnu en dernier.
+_COLOR_RANK: dict[str | None, int] = {"red": 4, "orange": 3, "yellow": 2, "green": 1}
+# À couleur égale, le violet « confinez-vous » passe devant un rouge
+# ordinaire, et la phase de sauvegarde (gris, bleu-gris) après un jaune.
+_NATIVE_RANK: dict[str | None, int] = {"purple": 1, "grey": -1, "blue_grey": -1}
+
+
+def _severity(item: dict[str, Any]) -> tuple[int, int, int, int]:
+    """Clé de tri : du plus grave au moins grave, puis par phénomène.
+
+    À couleur et nuance égales, le numéro brut départage : à la Réunion, le
+    rouge cyclonique (9) passe devant le rouge ordinaire (4).
+    """
+    return (
+        -_COLOR_RANK.get(item["color"], 0),
+        -_NATIVE_RANK.get(item["color_native"], 0),
+        -(item["color_id"] or 0),
+        item["phenomenon_id"],
+    )
+
+
 def _moment(value: Any) -> datetime | None:
     """Un horodatage du service, qui les compte en secondes depuis 1970.
 
@@ -257,24 +321,38 @@ def _moment(value: Any) -> datetime | None:
 
 
 def _comment(text: Any) -> str | None:
-    """Le commentaire du bassin, dont la forme varie d'un service à l'autre."""
+    """Le commentaire du bassin, dont la forme varie d'un service à l'autre.
+
+    Chaque bassin range son texte à sa façon : des blocs `title` + `text`
+    (Mayotte), des lignes `text_items` (Antilles, Saint-Pierre-et-Miquelon),
+    des blocs `bloc_title` qui contiennent eux-mêmes des blocs (Polynésie).
+    On garde les titres, sans lesquels « Jeudi en matinée » ne dit pas que
+    c'est le début de l'événement.
+    """
     if not text:
         return None
     if isinstance(text, str):
-        return text
+        return text.strip() or None
     if isinstance(text, dict):
-        item = text.get("text_bloc_item")
-        if isinstance(item, str):
-            return item
-        if isinstance(item, list):
-            parts = [
-                " ".join(str(line).strip() for line in (block.get("text") or []) if line)
-                for block in item
-                if isinstance(block, dict)
-            ]
-            joined = " ".join(part for part in parts if part)
-            return joined or None
+        joined = " ".join(_lines(text.get("text_bloc_item")))
+        return joined or None
     return None
+
+
+def _lines(node: Any) -> list[str]:
+    """Les lignes d'un fragment de texte, titres compris, dans l'ordre."""
+    if isinstance(node, str):
+        line = " ".join(node.split())
+        return [line] if line else []
+    if isinstance(node, list):
+        return [line for item in node for line in _lines(item)]
+    if isinstance(node, dict):
+        body = _lines(node.get("text")) + _lines(node.get("text_items"))
+        title = _lines(node.get("bloc_title") or node.get("title"))
+        if title and body:
+            return [f"{title[0]} : {body[0]}", *body[1:]]
+        return title or body
+    return []
 
 
 def _as_int(value: Any) -> int | None:

@@ -124,17 +124,23 @@ const ACTIONS = ["more-info", "toggle", "navigate", "url", "perform-action", "no
 const INSET_BOX = { left: "15%", top: "4%", width: "36%", height: "4.4%" };
 
 /* Les contours des territoires d'outre-mer, tracés depuis les données
- * publiques (IGN pour les départements, OpenStreetMap pour les îles du Nord)
- * et simplifiés pour rester lisibles à la taille d'une icône.
+ * publiques (IGN pour les départements, OpenStreetMap pour les îles du Nord,
+ * Natural Earth pour les collectivités) et simplifiés pour rester lisibles à
+ * la taille d'une icône.
  *
  * Ils sont ici parce que Météo France ne publie de vignette que pour trois
- * bassins sur six : la dessiner nous-mêmes est le seul moyen de traiter les
- * six pareil — et de rendre le violet et le gris, que ses vignettes ne
+ * bassins sur neuf : la dessiner nous-mêmes est le seul moyen de les traiter
+ * tous pareil — et de rendre le violet et le gris, que ses vignettes ne
  * peignent jamais.
  *
  * Saint-Martin et Saint-Barthélemy partagent un domaine mais sont distantes
  * de 82 km : chacune est cadrée dans son coin, comme la vignette nationale
- * place la Corse. */
+ * place la Corse.
+ *
+ * La Polynésie s'étend sur une surface grande comme l'Europe, pour des îles
+ * de quelques kilomètres : à l'échelle, elle ne serait qu'une poussière. Tahiti
+ * et Moorea, où vit l'essentiel de la population, sont donc tracées en grand,
+ * et les autres archipels marqués d'un point par île, à leur place. */
 const OM_SHAPES = {
   "VIGI971":
     "M4.4 39.2L4 38.6L4.8 37.9L4.8 35.4L5.6 34.8L4.9 33.9L6.3 33.1L6.4 31.5L7.5 30.7L7.6 29.9L10.5 29.4L11.2 28.5L13.3 29.4L14.4 31.3L16.6 31.6L17.5 32.8L18.3 32.4L19.1 33.5L21.4 33.2L22.4 33.7L22.1 34.6L24 35.4L26.6 35.2L25.3 37.5L24.6 37.5L25 37L24.6 36.4L24.8 37L23.9 37.8L24.2 38.4L25.5 37.9L25.4 39.2L26.2 39L27 37.6L27.1 39.4L28.6 39L29.4 37.3L30.1 37.7L30.7 37.1L31.7 37.3L31.9 38L31.1 38.1L31.6 38.6L32.3 38.1L32.6 40.5L32 41.3L32.3 43.2L33.2 43.3L32.6 43.7L32.9 44L32.1 44.2L31.3 42.9L30.7 43.3L29 42.7L28.1 44.6L28.7 46.4L27.9 47.7L28.4 49.1L29 49.3L28.5 50.6L28.8 51.9L29.7 52.5L29.3 53.4L31.1 54.7L30.1 56.7L31.1 58.1L31.1 62.4L31.7 63.6L29.8 67.1L25.5 70.6L24.7 72.8L23.1 73.4L21.6 73L20.4 74.1L20 73.7L19.3 73.9L18.1 75.2L15.1 75.4L14.3 71.6L11 68.5L10.4 65.7L8.4 62.9L8.7 59.5L8 59.3L7.8 57.9L8.3 54.8L7.2 53.7L7.8 52.7L7.7 50.2L6.8 49.6L7 48.3L6.4 47.5L7 45.3L6.5 43.8L4.9 42L4.4 39.2ZM34.4 44.9L34.2 44.5L35 45L35.2 44.5L34.6 44.7L34.1 43L32.3 41L32.6 37.8L31.8 36.9L32.8 36.4L33.3 36.7L32.6 35.4L33.7 34.8L33.9 32L34.5 31.1L35.3 30.4L36.9 30.8L37.1 29.9L38.4 29.4L37.8 29.3L38.2 28.6L37.6 28.3L38.3 26.9L37.1 25.5L36.7 25.9L34.9 24.8L33.7 20.2L33.2 19.9L33.9 18L36.9 15.8L37.3 14.7L39.2 13.8L40.6 11.6L41.6 11.2L41.4 12.1L41.9 12.3L41.9 12.9L43.9 12.8L44.1 14.2L45 14.3L47.5 16.6L48.9 21.5L48.5 23.3L48 23.4L48 26L50.9 30.6L52.2 31.2L52.1 31.5L54.6 31.5L55 32.2L55.8 31.7L58.1 31.9L59 32.7L59.9 32.4L59.9 33L61.1 33.1L63.9 35.1L65.7 38.6L69.7 40.6L70.5 40.3L71.9 40.8L73.3 41.8L64.4 40.6L60.1 42L55.3 42.1L51.9 43.3L50.9 44.4L49.7 44.2L49.3 45L48.3 44.9L46 46L44.5 45.9L43.8 46.6L41.6 47.3L39.3 46.3L36.9 46.2L36.6 45.1L35.3 45.5L34.4 44.9ZM57 75.3L57.5 72.3L58.8 72L58.8 71.2L60.5 69.2L62.2 68.8L64.7 70.5L65.9 70.6L65.7 71L66.8 71.2L67.8 73.7L70.4 75.8L71 77.5L70.7 79.1L69.9 80.8L68.5 81.5L66.7 83.3L61.8 84.8L57.9 83.2L56.2 81.2L55.5 76.2L57 75.3ZM91.2 29.9L92 31.5L91.7 32L89.5 32.8L86.9 34.7L84.2 35.2L81.6 36.6L81.5 35.2L82.3 34.2L83.7 34.2L84 33.4L85.2 33.3L91.2 29.9Z",
@@ -148,6 +154,12 @@ const OM_SHAPES = {
     "M30.8 42.1L31.1 40.8L32.8 40.3L33.5 40.8L33.9 40.1L33 39.3L32.1 39.8L30.3 39.7L30 39L30.4 37.7L29.9 38.3L29.3 37.7L31.3 36.6L31.4 33.2L29.5 33.1L29.6 34.1L29 34.4L27.7 32.7L26.1 32.5L25.7 33.3L25.2 33.2L24.4 32.8L24.2 31.9L22.2 30.8L21 29.2L19.7 29.5L19 30.6L18.4 29.4L16.9 28.6L16.7 27.5L19.5 25.3L20.5 23.2L19.8 22.3L16 22L16.9 21.7L18.6 19.5L18.9 18.3L18.3 17.5L18.9 16.4L21.6 16.9L23.3 15.5L22.8 14.9L23.5 15.2L24.1 14.4L24.2 12.8L22.6 11.6L25 12.3L26.2 11.7L26.8 11.1L26.5 9.1L27.3 8.8L27.4 7.9L29.2 7.1L29 5.6L30.4 5.8L32.1 4L32.6 4.5L31.7 5L31.4 6.1L32.2 6.9L29.6 7.6L27.9 8.9L32 10.5L31.1 11.4L31.3 12L32.8 12.1L33 12.8L33.8 13L34.2 13.4L33.6 13.6L33.6 14.2L34.4 15.3L37.3 16.7L38.3 16.5L38.3 17.4L37.2 17L36.4 17.8L36.8 19.3L38 20.2L38 21.4L38.6 21.7L37.5 22.3L36.1 22.2L37.6 22.4L37.1 23.3L38.1 23.3L38.4 24.2L40.1 24.2L40.7 25.1L40.2 24.4L41.2 24.9L41.7 24.2L40.9 23.4L42.6 23.5L43.3 23.8L43.3 25.1L44.3 25.6L46 24.6L45.9 23.4L46.9 22.9L46.4 22.2L47.2 22.5L47.3 21.9L46.5 21.4L47.1 20.8L48 22.9L49.7 24L50.3 24.1L51.3 23.2L52 23.8L52.9 23.5L54.5 24.3L56.4 24L57.1 24.5L57 25.1L57.9 25.4L58.9 24.6L58.3 26L58.7 26.7L60.6 27.6L61.6 27.3L62.4 29L64.5 29.9L64 30.7L65.2 32.2L64.2 32.7L63.9 34.9L62.7 34.8L63.7 33.4L62.8 32.1L62.9 33.1L63.3 33.2L62.6 33.8L62.2 33.5L62.6 33.9L62.1 34.1L62.1 35.1L61.7 35.2L63.7 35.6L63.5 36.5L64.8 37L64.7 37.8L64.3 38.1L63.9 37.4L62.8 37.6L62.9 38.2L62.1 38.1L61 39.4L60.5 39L61 39.4L59.4 40.3L59.1 42L56.2 44L56.7 44.7L56.3 46.5L54.1 47.7L53.5 49.5L54.8 49.3L54.5 49.9L52.8 51.3L51.8 51.3L52 52L51.5 52.2L54.3 52.9L54.1 53.8L54.6 55.2L55 55.6L55.5 55.2L55.9 55.9L55.8 57.4L58.4 57.5L57.9 58.9L58.7 60L60.8 59.7L59.3 62.1L59.6 63.3L58.1 64.6L54.4 66.1L54.8 66.6L54.3 68.4L54.3 67.7L53.5 68.2L54.4 68.7L54.1 69.4L54.5 69.4L54.7 70.4L56.6 71.9L52.1 71.1L51.4 72.2L51.7 72.9L50.4 73.3L49.5 75L50.4 76.7L50.3 77.7L49 77.2L47.9 77.6L47.7 79.3L49.3 81L49.7 83.3L53.1 84.7L53.7 85.9L56.5 85.6L55.6 87.2L54.1 87.9L53.9 88.8L51.9 87.9L50.6 88L49.9 89.6L50 90.7L49.4 90.6L48.5 86.5L47.2 85.7L45.9 85.9L46.3 85.7L45.7 85.1L45.1 86.2L45.4 86.3L44.6 87L45 89.1L42.9 91.9L41.1 91.9L40.5 89.8L39.2 89.2L38.6 90.3L37.3 90.9L37 86.9L36.8 87.5L35.6 87L34.3 87.4L33 90.4L32.2 88.8L32.9 87.4L32.4 85.5L33.5 83.9L33.5 82.1L32.9 81.2L31.8 81.4L30.8 83L29 83.5L26.7 82.2L25.6 82.5L29.6 80.2L31.1 78.3L31.2 76.2L31.9 75.1L30.3 73.1L27.7 74.3L28.1 73.1L27.6 72.3L26.7 72.3L25.3 68.1L23.8 67.3L23.7 66.6L30.6 66.4L31.5 67.9L31.4 71.3L32.2 72.6L36.7 74.1L37 75.2L39.8 75.9L39.9 76.4L40.2 75.8L42 75.8L42.9 75.2L44.3 72.7L44 71.1L42.8 69.7L42.9 68.8L41.7 68L42 66.9L40.9 65.5L40.9 66.3L40.3 64.5L38.7 64L38.2 62.9L38.6 62.8L36.7 62.2L33.6 57.6L31.9 57.5L29.1 55L29.3 54.3L30.5 54.1L31.5 52.6L34.6 52.8L36.1 51.6L31.1 50.2L31.6 46.8L32.4 46.5L32.3 45L30.7 43.5L30.8 42.1ZM72.9 39.9L70.8 38.3L70.2 38.5L70.2 38L68.6 37.3L68.8 36.8L69.3 36.7L69.8 37.6L72.1 38.9L72.2 38.2L73 38L72.9 37.4L74.3 34.9L73.9 34.4L76.2 31.2L78.3 33.8L78.5 35.5L79.5 36.4L78.9 37.1L79.9 37.3L79.8 37.9L79.3 37.4L78.5 38.5L79 39.3L78.7 39.8L79.2 40.2L78.2 41.4L76.8 41.5L76.3 42.3L76.1 44.3L77 45.9L76.6 46.1L76 45L74.9 44.5L74.7 42.8L72.9 39.9Z",
   "VIGI978-977":
     "M18.2 39.7L18.3 40.4L19.7 41.1L20 42.1L20.5 41.7L22.1 41.5L23.5 41.9L23.7 43.6L25.1 42.6L26.3 44L27 44.1L28.2 43.2L29.6 43.5L30 44L29.7 44.5L30 45.5L30.4 44.4L30 43L31.1 41.8L32.7 41.6L34.4 42L35.5 42.8L35.2 43.3L34.6 43.2L35.2 43.4L35.1 43.9L34.4 43.6L34.8 43.9L34.8 44.8L34.3 45L35.1 45.7L34.7 47.8L35.2 48L36.4 47.8L37.5 46.4L37.5 45.6L38.7 45.5L39 44.8L39.6 44.5L39.8 43.6L40.9 43.3L40.1 41.8L42.2 40.3L42 39.7L42.7 39.3L42.5 39L41.7 38.9L41.6 37.7L42.4 36.4L43.3 36.1L43.4 35.3L44.1 34.7L43.6 32.9L44.7 31.7L43.6 32L42.8 31L43.4 30.6L44.1 30.7L44.4 31.2L45.1 31.1L45 31.7L45.4 31.8L45.8 31.2L44.7 29L45.3 28.3L45.3 27.6L44.5 27.2L44 27.4L42.7 25.3L43.7 23.6L44.3 23.6L44.5 24.1L45.8 21.9L45 22.1L43.1 20.8L42 19.4L41.5 18.1L42 15.6L41.1 14.8L41.1 14.2L41.9 13.3L43 13.8L43.6 13.1L43.5 12.5L42.8 12.3L42.5 11.6L42.4 9.5L42.9 8.7L42.2 8.8L40.8 8L39.4 8.2L39 8.6L38.5 8.3L36.8 8.3L36.2 9.9L37.5 11.8L37.5 12.3L36.9 12.4L37.1 11.5L36.7 10.8L36.5 11.2L35.7 11.5L35 10.6L34.5 10.8L32.6 9.9L31.9 13.4L32.1 13.9L30.7 15.7L29.9 16.2L28.2 16.3L27.7 16.2L26.9 15.1L26.2 15.6L26.2 16.2L25.1 16.4L25.6 17.1L25.4 18L24.9 18.5L24.1 18.5L23.1 20.1L21.8 20.8L22.1 21.5L21.6 21.8L22.1 21.7L23.3 23.3L22.2 25.2L20.5 26L20.4 26.5L20.7 25.8L21.4 25.9L21.3 26.7L20.5 26.6L21.1 26.8L21.5 26.4L21.5 27L20.5 28L18.4 28.8L19.4 29.5L19.5 29L19.7 29.5L20.4 28.6L21.5 28L20.2 32.7L19.5 32.6L18.9 32L18.6 32.8L18.9 33.3L20.2 33.4L20.9 34.1L20.3 35.3L20.7 36.4L21.9 37.6L22.2 39.7L21.5 39.4L20.9 38.4L20.3 38.6L19.2 37.7L18.6 38.2L19.2 38.3L19.3 39.1L18.2 39.7ZM52 60.4L52.2 60.9L52.6 60.7L53.8 61.3L54.1 63L55.6 63.7L55.8 64.4L56.2 64.4L58.3 66.9L60.2 66.7L60.6 67L60.7 67.9L62 68.6L62.3 69.3L62 69.7L61.7 69.5L61.8 69.8L64 72.9L63.3 73.3L62.7 71.7L62 71.4L61.4 72L61.8 73L63.2 74.4L64.5 74.7L64.5 75.8L65.5 77.1L66.7 77.8L67.3 79.3L68 79.7L67.9 80.6L69 81.5L69.7 81.5L70.5 79.1L70.8 79.2L71.1 78.5L72.1 78.2L72.8 78.7L73 79.6L73.8 80.6L74.3 78.9L75.5 79.4L75.7 77.6L77.6 76.7L78.4 76.9L78.7 77.9L79.6 77.7L79.6 78.7L80.6 79.8L82.2 78.7L82.1 76.6L82.5 76.3L82.4 75.4L83 74.9L86.4 73.5L87.1 72.6L88.6 72.1L89.2 72.2L89.7 73.4L90.2 73.7L90.8 72.9L90.5 70.2L91.3 69.7L91.8 68.6L91.5 67.6L92 66.7L91.8 65.6L91.5 65.4L90.4 66.9L89.6 67.1L89.6 68L89.2 68.1L88.2 67.5L88.7 66.1L87.9 64.6L87.1 65.1L87.2 66L86.4 66.7L85.1 65.6L85.4 64.4L85.9 64.3L85.6 63.9L83.9 64.7L83.6 65.7L82.7 65.7L82.2 65L83.6 63.5L82.9 63L82.9 62L82.7 62.8L80.9 63.2L80.3 62.5L80.3 61.5L79.9 61.1L78.7 62.2L78.7 64L76.9 66.8L75.6 67.4L74.3 67.4L73.8 66.8L74.1 66.1L73.3 66.1L71 67.9L71.5 68.7L71.3 69.1L70.2 69.5L70 69.1L69.4 69.3L67.9 68.4L67.5 67.4L68.2 66.6L68 65.7L66.5 65.6L65.7 64L66.4 63.4L66.1 62.5L65.7 62.3L64.6 62.6L64.1 62.3L63.3 59.9L61.4 60.3L61.3 61L60 61.4L58.9 61.2L57.9 59.9L57.8 60.7L57 61L56.2 60L56.1 59L55.1 58.5L55.6 57.6L55 56.8L55.2 56.6L54.8 56.5L53.4 56.8L52.8 57.4L54.3 57.8L54.8 58.4L54.4 60L52 60.4Z",
+  "VIGI975":
+    "M66.5 82.7L65 84.8L64.3 87.5L67.5 89.1L63.9 91L59.6 92L55.6 91.6L52.7 89.1L56 84L57.8 81.8L60.2 79.8L62 79.1L64.9 78.7L67.1 79.5ZM47.5 59.7L53.4 65L51.3 71.7L45.1 78.2L36.3 85L34.4 85.7L32.5 84.4L31.4 81.5L31.8 78.1L29.4 75.9L28.5 73.1L31.1 69.6L36.8 64.2L39.1 55.3L37.8 46.4L30.3 27.9L29.8 24.3L29.4 16.1L28.5 12.4L28.6 10.3L29.9 7.6L31.5 5.6L33.2 4.2L35 4L36.8 5.3L34 7.5L32.4 9.7L32.4 12L34.6 14.6L37.2 15.8L42.7 17.2L50.7 23.8L50.8 29.2L50.3 31.9L48.2 34.1L46.5 38.3L44.7 39.3L43.8 38.8L43.2 36.7L42.7 36.2L41.6 36.4L38.9 37.8L36.7 36.9L35.7 37.2L35.7 39.3L36.4 40.5L38.2 40.6L39.4 41.3L41.3 41.5L42.1 42.4L42.4 43.9L41 46.5L41 55.8L41.6 58.6L43.3 59.5Z",
+  "VIGI987":
+    "M55.8 58.4L57.2 60.2L58 63.3L57.5 66.3L55.3 67.9L49.7 66.2L45.9 60.3L45 57.5L44.4 57.5L43.4 58.9L36.9 60.4L33.8 59.4L30.1 58.9L29.3 58.4L28.2 54.3L27.1 53.3L26 50.7L25.8 49.5L26.4 46.2L28.2 44.3L30.9 43.2L36.7 42.2L39.7 42.7L42.4 43.8L45.3 46L46.2 48L46.3 55.2L47.9 57.1L50.5 57.8ZM15.7 40.1L16.3 40.4L16.4 41.1L15.1 44.2L14 46L12.6 47.2L9.9 46.4L6.5 43.4L6 42L7.9 40.7L9 40.7L9.8 42L10.4 42L12.4 41L13.2 41.5L13.9 40.3ZM15.0 25.9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM21.5 21.6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM5.2 18.1a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM29.6 14.3a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM12.8 20.3a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM10.1 20.6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM12.6 20.0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM9.9 19.2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM8.1 18.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM30.6 8.7a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM27.2 8.1a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM86.4 23.4a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM82.9 18.8a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM86 17.2L85.5 17.7L84.2 17.7L84.1 18.1L83.3 17.8L83.2 17.3L84.2 16.8ZM74.6 14.0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM78.9 10.0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM75.9 9.4L76.1 10L74.7 10.5L74.3 10.1L74.2 9.1L76 9.1ZM69.5 2.4a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM90.6 56.3a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM90.2 55.9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM90.0 55.9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM89.7 55.8a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM80.3 51.3a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM83.4 50.6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM84.4 50.4a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM78.2 50.2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM79.6 50.0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM84.4 49.0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM73.5 46.6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM77.6 45.2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM85.3 45.2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM73.5 44.3a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM70.6 43.3a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM66.2 41.2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM79.1 41.1a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM64.7 41.1a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM69.5 40.9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM67.3 40.2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM65.5 39.8a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM64.4 39.6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM62.8 39.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM61.4 39.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM62.1 39.1a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM61.0 39.1a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM66.1 37.4a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM78.3 36.7a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM79.7 56.8a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM79.5 46.4a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM65.0 41.9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM84.2 57.3a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM92.9 56.4a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM85.1 54.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM90.6 48.3a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM79.5 48.0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM89.0 47.8a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM79.1 47.3a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM74.7 45.8a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM72.5 45.4a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM67.5 45.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM67.0 45.2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM72.5 43.3a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM72.0 43.2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM71.4 42.9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM70.4 42.8a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM70.1 42.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM67.1 42.2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM66.9 41.7a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM74.9 41.8a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM81.0 41.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM68.0 41.4a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM68.3 41.1a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM67.9 38.0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM65.3 37.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM68.7 37.4a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM66.3 37.1a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM89.7 55.9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM83.6 54.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM70.9 43.6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM22.4 83.9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM18.0 82.6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM13.4 80.1a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM30.6 93.9a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM75.2 76.2a1 1 0 1 0 2 0a1 1 0 1 0 -2 0ZM86.5 87.6a1 1 0 1 0 2 0a1 1 0 1 0 -2 0Z",
+  "VIGI988":
+    "M11.2 25.1L11 25.9L10.4 25.5L10.2 24.8L10.6 24.1ZM79.9 77.6L80.6 79L79.9 78.3L79.9 79.3L79.6 79.7L77.9 79.2L78.2 77ZM65.9 74.1L66.7 74.3L66.7 74.7L65.9 75L66.3 75.1L66 75.4L65.3 75.1ZM91.9 53.9L91.7 57.9L91.4 58.1L89.1 58.6L88.4 58.2L88.4 57.6L87.5 57.3L86.5 57.5L87.1 56.6L87 56L86.4 55.4L86.2 54.1L85.5 52.9L86.3 52.7L87.4 53.1L89 51.9L88.5 53.1L89.3 54.4ZM58.6 39.1L59.1 39.3L58.4 39.4L57.9 39.2ZM78.2 45.5L78.8 46.3L78 46.8L78 48L77.4 48.7L76.2 48.4L76 47.7L75.2 47.5L75 46.8L72.6 46.5L71.1 44.9L71.1 44.1L70.2 43.1L72.1 42.9L73.3 41.4L73.4 40.5L72.1 39.9L70.6 40.1L70.7 39.5L71.3 38.8L72.8 39L73.2 38.3L73.9 38.1L75.6 39L75.8 39.3L75.2 40.4L75.6 41.8L75.2 42.7L76.2 43.5L77.3 43.7L77.4 45.1ZM62.7 33L63.5 33.5L63.4 33.8L62.4 33.9L61.6 35.6L61.6 36.5L62.6 36.5L61.5 38.4L59.8 38.8L61.2 37.1L61.2 35.5L62.1 33.7L61.2 32.7L62.1 32.1ZM70.4 70.7L70 71.1L70.3 71.5L69.8 72.8L69.5 72.7L68.1 74L67.6 73.9L68.3 73.5L67.9 73.5L67.3 72.5L66.9 73L66.7 72L66.2 73.1L66.7 73.6L65.4 73.9L64.7 73.5L65.1 72.9L64.3 72.9L64.2 72.3L62.6 71.5L62 71.8L61.3 71.5L61.3 71L60.4 70.6L59.6 71.7L59.2 71.6L59.3 72.2L58.8 72.2L59 70.9L58.1 70.5L59 70.4L58.7 69.3L57.9 69.3L57 70.5L57.1 69.9L56.5 69.3L56.7 68.8L55.2 69.1L53.4 67.6L52.9 67.9L52.4 67.6L52.6 67.1L53.3 67.2L52.6 66.3L53.5 66.3L53 65.9L53 64.9L51.7 64.6L51.9 64.2L51.5 63.5L50.4 65L47.9 62.9L46.8 62.9L46.6 62.5L47 62.7L46.3 61.9L46.5 61.4L46 61.5L46.1 61.9L45.7 61.8L45.7 60.9L45.1 59.9L44.1 60.8L44.1 60.1L43.4 60.4L40.7 59.1L40.1 58.5L40.3 57.9L39.9 58L40.2 57.8L39.9 57.5L38.6 57.9L36.6 56.9L35.9 55.7L34.2 54.9L33.1 52.7L32.4 53.2L32.1 52.8L31.4 52.9L31.7 52.2L31 52.1L31.2 51.8L30.6 51.2L30.4 52.2L29.8 52.1L30 51.2L27.7 48.8L27.5 47.3L27 47.2L27.2 46.6L26.7 46.3L26.2 46.7L26 46.2L25.6 46.2L25.4 46.7L24.4 45.2L24.6 44.8L23.8 44.4L24.3 44.2L24.2 43.8L23.6 43.6L23.6 43.2L23.1 43.4L21.6 42.7L19 40.5L18.6 39.9L19.3 39.8L19.3 39.2L18.4 38.7L17 36.1L16.6 36.2L15.2 35.1L14.6 33.1L13.9 32.7L13.8 32.2L14.7 32.2L14.8 31.2L14.3 30.5L12.9 30.2L12.9 29.6L12.2 30.4L11.4 29.6L11.8 28.9L12.6 28.9L12.1 28.1L12.5 27.8L12.4 27.3L12.1 27L11.3 27.3L11.6 26.7L11.2 26.1L11.7 25.9L15 29.3L16.2 30.1L17.2 30L17.6 30.8L18 30.8L17.4 29L21.1 30.4L23 32.5L25.6 34L29.9 38.4L30.7 38.4L32.1 39.4L35.1 40L36 41L36.3 42.5L37.4 43.5L38.9 43.9L38.8 46.1L42.3 48.4L42.9 49.2L41.7 48.8L43 50.5L46.1 51.5L46.6 52.5L47 52.4L47.5 53.7L47.4 52.9L48.1 53.2L47.9 52.4L48.3 52.5L49.4 54.4L48.9 54.5L49.7 55.4L50.2 55.3L49.7 53.5L50.7 54.4L51.6 54.6L51.3 54.9L51.7 55.1L51.8 55.9L52.6 55.7L54.6 57.4L57.5 58.7L57 58.8L57.3 59.4L58.6 59.8L62.7 64.2L64.3 64.8L63.6 65.3L65.1 65.5L65.5 66.1L67.6 66.6L68.6 67.4L69 68.1L68.8 69.2ZM15.8 27L16.1 27.4L14.8 26.7L14.8 25.4ZM5.3 18.7L5.6 19.2L5 19.7L4.3 16.8L4.1 16.3L4.7 16.8Z",
 };
 
 /* Les consignes des niveaux que la métropole ne connaît pas. Ce sont celles
@@ -212,6 +224,7 @@ const WORDS = {
     both: "Aujourd'hui et demain",
     layout: "Disposition",
     theme: "Thème",
+    titleHelper: "Vide : « Vigilance » et le nom du département. Une espace : pas de titre.",
     showMap: "Afficher la carte",
     showPhenomena: "Afficher les phénomènes",
     showComment: "Afficher le commentaire national",
@@ -262,6 +275,7 @@ const WORDS = {
     both: "Today and tomorrow",
     layout: "Layout",
     theme: "Theme",
+    titleHelper: "Empty: “Vigilance” and the department’s name. A single space: no title.",
     showMap: "Show map",
     showPhenomena: "Show phenomena",
     showComment: "Show national comment",
@@ -339,10 +353,11 @@ const escapeHtml = (value) =>
 
 /* Le nom du niveau tel qu'il sera lu.
  *
- * Outre-mer, l'échelle va au-delà du rouge : le violet dit « confinez-vous »
- * et le gris « restez prudent ». Le composant ramène ces niveaux à `red` pour
- * que les automations restent portables, mais l'écran, lui, doit dire le
- * niveau réel — sans quoi une carte grise s'annoncerait « Rouge ».
+ * Outre-mer, l'échelle a des niveaux que la métropole ignore : le violet dit
+ * « confinez-vous », le gris « restez prudent ». Le composant les ramène à
+ * `red` et `yellow` pour que les automations restent portables, mais l'écran,
+ * lui, doit dire le niveau réel — sans quoi une carte grise s'annoncerait
+ * « Jaune ».
  *
  * `color_name` vient du composant, déjà dans la langue de Météo France. */
 const levelName = (state, hass, attrs) => {
@@ -682,7 +697,7 @@ class MeteoFranceVigilanceCard extends HTMLElement {
     this._parts.body.style.display = "";
 
     // Un titre fait d'espaces est un titre vide : `title: " "` est la façon
-    // naturelle de dire « pas de titre », et il laissait une ligne blanche.
+    // de dire « pas de titre », l'éditeur l'écrit sous le champ.
     const title = String(this._config.title ?? this._defaultTitle(resolved)).trim();
     this._parts.title.textContent = title;
     this._parts.title.style.display = title ? "" : "none";
@@ -1228,7 +1243,10 @@ class MeteoFranceVigilanceCard extends HTMLElement {
 
   _phenomena(attrs) {
     const list = attrs.phenomena || [];
-    return this._config.hide_green ? list.filter((p) => (p.color_id || 0) > 1) : list;
+    // Par la couleur normalisée, pas par le numéro, qui ne veut pas dire la
+    // même chose d'un bassin à l'autre. Un niveau inconnu (sans couleur) reste
+    // visible : on ne cache pas ce qu'on ne sait pas lire.
+    return this._config.hide_green ? list.filter((p) => p.color !== "green") : list;
   }
 
   _setChips(container, attrs, sensorId) {
@@ -1308,8 +1326,9 @@ class MeteoFranceVigilanceCard extends HTMLElement {
     const span = begin && end && end > begin ? end - begin : null;
 
     const all = attrs.phenomena || [];
-    const active = all.filter((p) => (p.color_id || 0) > 1);
-    const quiet = all.filter((p) => (p.color_id || 0) <= 1);
+    // Par la couleur normalisée, comme « Masquer les phénomènes verts ».
+    const active = all.filter((p) => p.color !== "green");
+    const quiet = all.filter((p) => p.color === "green");
     // Rien d'actif : la barre par phénomène n'apprendrait rien, on l'annonce
     // en une ligne.
     const shown = active.length ? active : [];
@@ -2019,10 +2038,18 @@ class MeteoFranceVigilanceCardEditor extends HTMLElement {
           hold_action: t.holdAction,
           double_tap_action: t.doubleTapAction,
         })[schema.name] || schema.name;
+      // Ce qu'un champ titre vide ou fait d'une espace veut dire : sans cette
+      // ligne, l'espace qui masque le titre serait une astuce introuvable.
+      this._form.computeHelper = (schema) =>
+        schema.name === "title" ? t.titleHelper : undefined;
       this._form.addEventListener("value-changed", (event) => {
         // Le formulaire ne connaît pas les vignettes : ses valeurs sont
         // fusionnées, jamais substituées à la configuration entière.
         this._config = { ...this._config, ...event.detail.value };
+        // Champ titre vidé : le titre par défaut, comme l'annonce l'aide.
+        // Selon la version, Home Assistant envoie "" ou rien ; "" masquerait
+        // le titre, et rien laisserait l'ancien en place après la fusion.
+        if (!event.detail.value.title) delete this._config.title;
         fireEvent(this, "config-changed", { config: this._config });
       });
       this.querySelector(".mfv-editor").appendChild(this._form);

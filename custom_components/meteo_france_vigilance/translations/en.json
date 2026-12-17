@@ -18,7 +18,7 @@
           "littoral": "Météo-France publishes the coastal flooding (vagues-submersion) phenomenon on the coastal area, not on the department. When ticked, a “Littoral” device with its own level is added for every coastal department you follow. No effect on a department without a coastline. A coastal area typed in without its department stays followed whether the box is ticked or not.",
           "maps": "The two national thumbnails, today and tomorrow, published as image entities. Mainland only.",
           "scan_interval": "The bulletin is reissued at 06:00 and 16:00, and corrected in between when the situation worsens.",
-          "basins": "Guadeloupe, Martinique, French Guiana, Réunion, Mayotte, Saint Martin and Saint Barthélemy. No key is needed for these territories: their data comes from the Météo France vigilance website rather than the public API — Météo France publishes none for the overseas territories. This access is not contractual and may change without notice."
+          "basins": "Guadeloupe, Martinique, French Guiana, Réunion, Mayotte, Saint Martin and Saint Barthélemy, Saint Pierre and Miquelon, French Polynesia, New Caledonia. No key is needed for these territories: their data comes from the Météo France vigilance website rather than the public API — Météo France publishes none for the overseas territories. This access is not contractual and may change without notice."
         }
       },
       "reauth_confirm": {
@@ -70,7 +70,7 @@
           "littoral": "Météo-France publishes the coastal flooding (vagues-submersion) phenomenon on the coastal area, not on the department. When ticked, a “Littoral” device with its own level is added for every coastal department you follow. No effect on a department without a coastline. A coastal area typed in without its department stays followed whether the box is ticked or not.",
           "maps": "The two national thumbnails, today and tomorrow, published as image entities. Mainland only.",
           "scan_interval": "The bulletin is reissued at 06:00 and 16:00, and corrected in between when the situation worsens.",
-          "basins": "Guadeloupe, Martinique, French Guiana, Réunion, Mayotte, Saint Martin and Saint Barthélemy. No key is needed for these territories: their data comes from the Météo France vigilance website rather than the public API — Météo France publishes none for the overseas territories. This access is not contractual and may change without notice."
+          "basins": "Guadeloupe, Martinique, French Guiana, Réunion, Mayotte, Saint Martin and Saint Barthélemy, Saint Pierre and Miquelon, French Polynesia, New Caledonia. No key is needed for these territories: their data comes from the Météo France vigilance website rather than the public API — Météo France publishes none for the overseas territories. This access is not contractual and may change without notice."
         }
       }
     },

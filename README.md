@@ -37,7 +37,8 @@ entités `image`, une composition de cartes Lovelace.
   l'ajoute pour chaque département côtier suivi, avec son propre niveau, et la
   carte le range avec les autres phénomènes.
 - **L'outre-mer** : Guadeloupe, Martinique, Guyane, La Réunion, Mayotte,
-  Saint-Martin et Saint-Barthélemy — avec l'alerte cyclonique et les niveaux
+  Saint-Martin et Saint-Barthélemy, Saint-Pierre-et-Miquelon, Polynésie
+  française et Nouvelle-Calédonie — avec l'alerte cyclonique et les niveaux
   violet et gris que la métropole ne connaît pas. Aucune clé d'API n'est
   nécessaire pour ces territoires.
 - **Trois cartes de France** — aujourd'hui, demain, et les deux jours côte à
@@ -139,7 +140,7 @@ change via **Reconfigurer**).
 |---|---|---|
 | Départements | — | Codes métropolitains suivis. Une zone littorale se saisit à la main par son code, celui du département suivi de `10` (`2B10`, `3310`…) : utile pour suivre le littoral d'un département que l'on ne suit pas. Andorre, retiré du bulletin par Météo France, n'est plus proposé |
 | Suivre aussi le littoral | activé | Météo France publie le phénomène **vagues-submersion** sur la zone littorale, pas sur le département. Cochée, l'option ajoute un appareil « Littoral » avec son propre niveau pour chaque département côtier suivi (`33` donne aussi `3310`). Sans effet pour un département sans façade maritime. Décochée, ces appareils sont retirés. Une zone saisie à la main à côté de son département (`33` et `3310`) suit la case ; saisie sans lui (`2B10` sans `2B`), elle reste suivie que la case soit cochée ou non |
-| Territoires d'outre-mer | — | Guadeloupe, Martinique, Guyane, La Réunion, Mayotte, Saint-Martin et Saint-Barthélemy — sans clé d'API |
+| Territoires d'outre-mer | — | Guadeloupe, Martinique, Guyane, La Réunion, Mayotte, Saint-Martin et Saint-Barthélemy, Saint-Pierre-et-Miquelon, Polynésie française, Nouvelle-Calédonie — sans clé d'API |
 | Cartes nationales | activé | Télécharge les trois images de la carte de France (aujourd'hui, demain, et les deux jours côte à côte). Métropole uniquement |
 | Intervalle | 30 min | De 5 à 720 min. Le bulletin métropolitain est réémis à 6 h et 16 h, et corrigé entre-temps |
 
@@ -178,6 +179,25 @@ Chaque entrée de `phenomena` porte `phenomenon_id`, `phenomenon` (libellé),
 journée entière — et `timeline`, la liste des créneaux colorés de la période
 (c'est elle qui alimente la disposition *chronologie* de la carte).
 
+`alerts` ne contient que l'orange et le rouge. Pour avoir aussi le jaune, il
+suffit de retirer les verts de `phenomena`. Ce capteur, à mettre dans `configuration.yaml`,
+affiche par exemple « Orages, Vent violent », ou « Aucune alerte Météo » quand
+tout est vert :
+
+```yaml
+template:
+  - sensor:
+      - name: Texte vigilance
+        unique_id: texte_vigilance
+        # Sans cette ligne, un capteur en panne s'annoncerait « Aucune alerte ».
+        availability: "{{ has_value('sensor.vigilance_loiret_aujourd_hui') }}"
+        state: >
+          {{ state_attr('sensor.vigilance_loiret_aujourd_hui', 'phenomena')
+             | rejectattr('color', 'eq', 'green')
+             | map(attribute='phenomenon') | join(', ')
+             or 'Aucune alerte Météo' }}
+```
+
 Et sur l'appareil de l'intégration, les deux vignettes nationales :
 `image.vigilance_meteo_france_carte_aujourd_hui` et `…_carte_demain`.
 
@@ -191,9 +211,10 @@ Et sur l'appareil de l'intégration, les deux vignettes nationales :
 
 ## 🌴 Outre-mer
 
-Six territoires suivis, à côté des départements métropolitains ou seuls :
+Neuf territoires suivis, à côté des départements métropolitains ou seuls :
 **Guadeloupe, Martinique, Guyane, La Réunion, Mayotte, Saint-Martin et
-Saint-Barthélemy**. Ils se choisissent dans la même liste que les
+Saint-Barthélemy, Saint-Pierre-et-Miquelon, Polynésie française et
+Nouvelle-Calédonie**. Ils se choisissent dans la même liste que les
 départements, à la configuration.
 
 | Thème clair | Thème sombre |
@@ -216,14 +237,23 @@ demandée que si vous suivez des départements métropolitains.
   violette`, `Phase de sauvegarde`. Il est distinct de la couleur : une
   vigilance orange pour fortes pluies n'est pas une alerte orange cyclonique,
   et les deux méritent chacune leur déclencheur. Pas de capteur en Guyane, que
-  Météo-France n'inclut pas dans le dispositif.
-* **Le violet et le gris.** L'échelle des Antilles va au-delà du rouge : le
+  Météo-France n'inclut pas dans le dispositif, ni dans les trois
+  collectivités, dont le bulletin ne porte pas de phénomène cyclone.
+* **Le violet et le gris.** L'échelle des Antilles a deux niveaux de plus : le
   violet dit « confinez-vous », le gris « restez prudent » après le passage du
-  phénomène. L'état du capteur reste `red` — pour qu'une automatisation écrite
-  pour la Gironde vaille aussi pour la Guadeloupe — mais l'attribut
-  `color_native` porte le niveau réel, et la carte le peint de sa couleur.
+  phénomène. L'état du capteur est `red` pour le violet et `yellow` pour le
+  gris — pour qu'une automatisation écrite pour la Gironde vaille aussi pour
+  la Guadeloupe — mais l'attribut `color_native` porte le niveau réel, et la
+  carte le peint de sa couleur.
 * **La carte dessine les territoires**, Météo-France ne publiant de vignette
-  que pour trois d'entre eux.
+  que pour trois d'entre eux. La Polynésie, grande comme l'Europe pour des
+  îles de quelques kilomètres, montre Tahiti et Moorea en grand et un point
+  par île pour les autres archipels.
+* **Des phénomènes propres aux collectivités**, chacun avec son `slug` :
+  `swell` (forte houle, Nouvelle-Calédonie), `dangerous_sea` (mer dangereuse
+  à la côte) et `ice` (verglas, séparé de la neige `snow`) à
+  Saint-Pierre-et-Miquelon. La Polynésie sépare pluies (`rain`) et orages
+  (`thunderstorm`), comme la métropole.
 
 La chronologie donne l'heure de l'alerte, comme en métropole :
 
@@ -237,6 +267,40 @@ Et la disposition compacte les empile, une ligne chacun :
 |:---:|:---:|
 | <img src="images/outre-mer-compact-light.png" alt="Les six territoires en disposition compacte, thème clair" width="380"> | <img src="images/outre-mer-compact-dark.png" alt="Les six territoires en disposition compacte, thème sombre" width="380"> |
 
+### Correspondance des couleurs
+
+Chaque territoire numérote ses niveaux à sa façon : le 6 est le gris aux
+Antilles et le bleu-gris dans l'océan Indien, le violet est le 5 ici et le 10
+là-bas. L'état du capteur les ramène aux quatre couleurs de la métropole ;
+`color_id` garde le numéro publié, `color_native` le niveau réel quand il
+n'existe pas en métropole, et la carte affiche son nom et sa teinte.
+
+| Niveau publié | Antilles¹ | Océan Indien² | Collectivités³ | État du capteur | `color_native` |
+|---|:---:|:---:|:---:|---|---|
+| Blanc — sans objet | -1 | -1 | | `green` | |
+| Bleu — valeur technique | 0 | | | `green` | `blue` |
+| Vert | 1 | 1 | 1 | `green` | |
+| Jaune | 2 | 2 | 2 | `yellow` | |
+| Pré-alerte cyclonique | | 7 | | `yellow` | `pre_alert` |
+| Gris — phase de sauvegarde, « restez prudents » | 6 | | | `yellow` | `grey` |
+| Bleu-gris — phase de sauvegarde | | 6 | | `yellow` | `blue_grey` |
+| Orange | 3 | 3 | 3 | `orange` | |
+| Orange cyclonique | | 8 | | `orange` | |
+| Rouge | 4 | 4 | 4 | `red` | |
+| Rouge cyclonique | | 9 | | `red` | |
+| Violet — « confinez-vous » | 5 | 10 | | `red` | `purple` |
+| Sépia — non documenté | | | 99 (Nouvelle-Calédonie) | inconnu | |
+
+¹ Guadeloupe, Martinique, Guyane, Saint-Martin et Saint-Barthélemy. La Guyane
+ne publie pas les niveaux cycloniques.
+² La Réunion et Mayotte.
+³ Saint-Pierre-et-Miquelon, Polynésie française, Nouvelle-Calédonie.
+
+Un niveau absent de ce tableau n'a pas de couleur plutôt qu'une couleur
+inventée : le phénomène s'affiche sans, et le capteur passe à « inconnu » si
+c'est le niveau maximal du bulletin. Un avertissement dans le journal le
+signale, et `color_id` dit quel numéro le service a publié.
+
 ### Attributs propres aux territoires
 
 | Attribut | Contenu |
@@ -244,7 +308,7 @@ Et la disposition compacte les empile, une ligne chacun :
 | `color_native` | Le niveau réel quand il sort de l'échelle métropolitaine : `purple`, `grey`, `blue`… |
 | `cyclone_phase` | La phase en cours, reprise par le capteur du même nom |
 | `basin`, `domain` | L'identifiant du territoire chez Météo-France (`VIGI971`…) |
-| `scale` | L'échelle de couleurs du bassin : `antilles` ou `indian_ocean` |
+| `scale` | L'échelle du bassin : `antilles`, `indian_ocean`, `saint_pierre`, `polynesia` ou `new_caledonia` |
 
 `department` et `department_name` restent renseignés, avec l'identifiant et le
 nom du territoire : les modèles Jinja écrits pour la métropole continuent de
@@ -384,7 +448,7 @@ Les deux axes sont indépendants — seize combinaisons.
 | Option | Défaut | Rôle |
 |---|---|---|
 | `entity` | — | Un capteur de vigilance de l'intégration. **Obligatoire.** |
-| `title` | `Vigilance <département>` | `""` (ou `" "`) pour ne pas afficher de titre |
+| `title` | `Vigilance <département>` | `" "` (une espace) pour ne pas afficher de titre ; vide, le titre par défaut |
 | `periods` | `both` | `both`, `today` ou `tomorrow` |
 | `layout` | `duo` | `duo`, `focus`, `compact`, `chronologie` |
 | `theme` | `officiel` | `officiel`, `bandeau`, `plein`, `sobre` |

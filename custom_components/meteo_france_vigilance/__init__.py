@@ -42,7 +42,6 @@ from .const import (
     DOMAIN,
     SERVICE_REFRESH,
     littoral_code,
-    littoral_parent,
     without_owned_littoral,
 )
 from .coordinator import VigilanceCoordinator
@@ -160,30 +159,30 @@ async def async_setup_entry(hass: HomeAssistant, entry: VigilanceConfigEntry) ->
     runtime.hub_device_id = hub.id
 
     entry.runtime_data = runtime
-    _async_remove_stale_littoral(hass, entry, options)
+    _async_remove_stale_devices(hass, entry, options)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))
     return True
 
 
 @callback
-def _async_remove_stale_littoral(
+def _async_remove_stale_devices(
     hass: HomeAssistant, entry: VigilanceConfigEntry, options: dict
 ) -> None:
-    """Retirer les zones littorales qui ne sont plus suivies.
+    """Retirer les appareils de ce qui n'est plus suivi.
 
-    Décocher l'option, ou retirer un département, doit faire disparaître la
-    zone littorale ajoutée d'office — sans quoi son appareil resterait, avec
-    des capteurs « indisponibles » que la carte continuerait de trouver.
+    Retirer un département ou un territoire, ou décocher le littoral, doit
+    faire disparaître son appareil — sans quoi il resterait, avec des capteurs
+    « indisponibles » que la carte continuerait de trouver.
 
     La liste attendue vient de la configuration, pas du bulletin : un
-    bulletin incomplet au démarrage ne doit rien supprimer. Et seules les
-    zones littorales sont concernées. Une zone saisie à la main sans son
-    département est attendue, donc conservée ; saisie à côté de lui, elle
-    suit la case comme les autres.
+    bulletin incomplet au démarrage ne doit rien supprimer. Une zone littorale
+    saisie à la main sans son département est attendue, donc conservée ;
+    saisie à côté de lui, elle suit la case comme les autres. L'appareil de
+    l'entrée, lui, ne porte pas de code : il n'est jamais concerné.
     """
     departments = without_owned_littoral(list(options.get(CONF_DEPARTMENTS, [])))
-    expected = set(departments)
+    expected = {*departments, *options.get(CONF_BASINS, [])}
     if options.get(CONF_LITTORAL, True):
         expected |= {zone for code in departments if (zone := littoral_code(code))}
 
@@ -194,10 +193,8 @@ def _async_remove_stale_littoral(
             if domain != DOMAIN or not identifier.startswith(prefix):
                 continue
             code = identifier.removeprefix(prefix)
-            if littoral_parent(code) and code not in expected:
-                registry.async_update_device(
-                    device.id, remove_config_entry_id=entry.entry_id
-                )
+            if code not in expected:
+                registry.async_remove_device(device.id)
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: VigilanceConfigEntry) -> bool:
