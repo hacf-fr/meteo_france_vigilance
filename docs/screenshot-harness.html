@@ -542,6 +542,47 @@ function windAndRain(states, entry) {
 }
 const issue2 = windAndRain(states, "is2");
 
+/* Issue #5 : vent et orages aujourd'hui, vent seul demain. La ligne des puces
+ * prend la hauteur des deux puces du jour ; la puce seule de demain ne doit
+ * pas s'étirer jusque-là. */
+function windThenStorm(states, entry, reverse) {
+  const two = (day) => [
+    P(day, 1, "yellow", 6, 18), P(day, 3, "yellow", 12, 22),
+    P(day, 2, "green", 0, 24), P(day, 4, "green", 0, 24),
+  ];
+  const one = (day) => [
+    P(day, 1, "yellow", 0, 12), P(day, 2, "green", 0, 24),
+    P(day, 3, "green", 0, 24), P(day, 4, "green", 0, 24),
+  ];
+  const sets = reverse ? { today: one, tomorrow: two } : { today: two, tomorrow: one };
+  for (const [period, day] of [["today", DAY], ["tomorrow", NEXT]]) {
+    states[`sensor.v_${entry}_${period}`] = {
+      state: "yellow",
+      attributes: {
+        entry_id: entry,
+        integration: "meteo_france_vigilance",
+        department: "28",
+        department_name: "Eure-et-Loir",
+        period,
+        color: "yellow", color_id: 2, color_name: "Jaune", color_hex: HEX.yellow,
+        expired: false,
+        begin_time: at(day, 0), end_time: at(day, 24), update_time: at(DAY, 6),
+        phenomena: sets[period](day),
+      },
+    };
+    states[`image.v_${entry}_${period}`] = {
+      state: at(DAY, 6),
+      attributes: {
+        entry_id: entry, integration: "meteo_france_vigilance", period,
+        entity_picture: MAPS.yellow,
+      },
+    };
+  }
+  return `sensor.v_${entry}_today`;
+}
+const issue5 = windThenStorm(states, "is5", false);
+const issue5r = windThenStorm(states, "is5r", true);
+
 /* Issue #3 : une section de tableau de bord. Home Assistant y donne à
  * chaque carte une cellule de hauteur fixe, d'après les lignes qu'elle
  * demande (`getGridOptions`) : 56 px par ligne, 8 px entre deux. La carte
@@ -710,6 +751,18 @@ try {
       entity: issue2, layout: "duo", theme: "officiel", title: "",
       force_columns: true, hide_green: true, transparent_map: true,
       hide_map_inset: true, show_update_time: false,
+    }, null, null, w);
+  } else if (page === "issue5") {
+    // Deux colonnes forcées, phénomènes verts masqués, comme sur la capture.
+    // `&theme=` pour les autres thèmes, `&reverse=1` pour la puce seule à
+    // gauche, `&stack=1` pour laisser les jours s'empiler.
+    const w = +(q.get("card") || 340);
+    stage.style.gridTemplateColumns = `${w}px`;
+    stage.style.padding = "8px";
+    card({
+      entity: q.get("reverse") ? issue5r : issue5, layout: "duo",
+      theme: q.get("theme") || "officiel",
+      force_columns: !q.get("stack"), hide_green: true, transparent_map: true,
     }, null, null, w);
   } else if (page === "littoral") {
     // La même Gironde, sans puis avec sa zone littorale : la submersion

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.5.1 — 2026-12-20
+
+### Corrections
+
+- **Une puce ne prend plus deux lignes** ([#5](https://github.com/hacf-fr/meteo_france_vigilance/issues/5)) :
+  quand un jour avait plus de puces que l'autre, la puce seule de l'autre
+  jour s'étirait jusqu'à la hauteur des siennes. Chaque puce garde
+  maintenant sa hauteur, en haut de sa colonne.
+
 ## 2.5.0 — 2026-12-17
 
 ### Nouveautés

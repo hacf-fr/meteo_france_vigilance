@@ -1761,7 +1761,11 @@ class MeteoFranceVigilanceCard extends HTMLElement {
           max-height: min(calc(100% - 8px), var(--mfv-shape-height, 190px));
           min-height: 0;
         }
-        .grid .chips { grid-row: 3; margin-top: 8px; }
+        /* La ligne des puces a la hauteur du jour qui en a le plus. Étiré
+           à cette hauteur, le bloc du jour qui en a moins étirait sa ligne
+           de puces, et la puce avec : une seule puce haute de deux
+           (issue #5). Il reste en haut de la ligne. */
+        .grid .chips { grid-row: 3; margin-top: 8px; align-self: start; }
         .grid .comment { grid-row: 4; margin-top: 8px; }
         /* Empilés, les deux jours gardent l'écart qui les séparait. */
         @container (width < 432px) {
