@@ -583,6 +583,22 @@ function windThenStorm(states, entry, reverse) {
 const issue5 = windThenStorm(states, "is5", false);
 const issue5r = windThenStorm(states, "is5r", true);
 
+/* Météo France injoignable. D'abord le dernier bulletin gardé : les mêmes
+ * capteurs, qui disent depuis quand le service ne répond plus. Puis, ce
+ * bulletin n'étant plus valide, le capteur indisponible tel que Home
+ * Assistant le publie : un état, un nom, et plus aucun attribut. */
+const unreachable = dataset(states, "unr", "28", "Eure-et-Loir", "yellow", "yellow");
+for (const period of ["today", "tomorrow"]) {
+  // `&today=1` : la coupure date d'aujourd'hui, l'heure seule s'affiche.
+  states[`sensor.v_unr_${period}`].attributes.unreachable_since = q.get("today")
+    ? new Date(Date.now() - 3600e3).toISOString()
+    : at(DAY, 16);
+}
+states["sensor.v_down_today"] = {
+  state: "unavailable",
+  attributes: { friendly_name: "Vigilance Eure-et-Loir Aujourd'hui" },
+};
+
 /* Issue #3 : une section de tableau de bord. Home Assistant y donne à
  * chaque carte une cellule de hauteur fixe, d'après les lignes qu'elle
  * demande (`getGridOptions`) : 56 px par ligne, 8 px entre deux. La carte
@@ -764,6 +780,16 @@ try {
       theme: q.get("theme") || "officiel",
       force_columns: !q.get("stack"), hide_green: true, transparent_map: true,
     }, null, null, w);
+  } else if (page === "injoignable") {
+    // `&layout=` pour les autres dispositions.
+    stage.style.gridTemplateColumns = "430px";
+    card({ entity: unreachable, layout: q.get("layout") || "duo" }, null, null, 430);
+  } else if (page === "indisponible") {
+    stage.style.gridTemplateColumns = "430px";
+    stage.style.alignItems = "start";
+    card({ entity: "sensor.v_down_today" }, "Capteur indisponible", null, 430);
+    card({ entity: "sensor.absent" }, "Capteur inexistant", null, 430);
+    card({ entity: "sensor.v_down_today", alert_only: true }, "Indisponible, alert_only (rien ne s'affiche)", null, 430);
   } else if (page === "littoral") {
     // La même Gironde, sans puis avec sa zone littorale : la submersion
     // n'apparaît qu'à droite, et c'est elle qui fait passer la carte à l'orange.

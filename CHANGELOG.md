@@ -1,5 +1,35 @@
 # Changelog
 
+## 2.6.0 - 2026-12-29
+
+### Nouveautés
+
+- **Une coupure de Météo France ne vide plus la carte** : quand le service ne
+  répondait pas, même quelques minutes, tous les capteurs devenaient
+  indisponibles, et la carte affichait « Vigilance undefined » sur un seul jour
+  vide. Le dernier bulletin reçu reste désormais affiché tant que sa validité
+  court, c'est-à-dire jusqu'à la fin de la période « demain ». Une période
+  dépassée entre-temps est dite périmée, comme d'habitude. Au-delà, les
+  capteurs deviennent indisponibles. Outre-mer, chaque territoire garde son
+  dernier bulletin, jusqu'à sa fin de validité ou 24 heures s'il n'en publie
+  pas.
+- **Nouvel attribut `unreachable_since`** : la date depuis laquelle Météo
+  France ne répond plus, vide quand tout va bien. La carte l'affiche en pied :
+  « Météo France injoignable depuis 16:31 ». Le journal le dit une fois au
+  début de la coupure, et une fois au retour.
+- **Un nouvel essai dans les 5 minutes après un échec** : le client HTTP
+  ne retente que quelques secondes. Une coupure à peine plus longue, tombée
+  au moment d'une mise à jour, faisait attendre la suivante, soit 30 minutes
+  avec l'intervalle par défaut. Après un échec, un nouvel essai est tiré à un
+  instant aléatoire des 5 minutes qui suivent, et recommencé tant que
+  l'échec dure. Le hasard étale les appels de toutes les installations
+  tombées en même temps. Rien ne change quand tout va bien, ni pour une clé
+  refusée.
+- **Un capteur indisponible se lit** : la carte affiche « Vigilance
+  Eure-et-Loir Aujourd'hui : indisponible pour le moment » au lieu de
+  « Vigilance undefined ». Avec `alert_only`, elle reste masquée : rien de
+  connu n'atteint l'orange.
+
 ## 2.5.1 — 2026-12-20
 
 ### Corrections

@@ -206,6 +206,8 @@ const WORDS = {
     today: "Aujourd'hui",
     tomorrow: "Demain",
     noData: "Aucune donnée de vigilance",
+    unavailable: "indisponible pour le moment",
+    unreachable: "Météo France injoignable depuis %s",
     noEntity: "Indiquez un capteur de vigilance dans la configuration de la carte.",
     expired: "Bulletin périmé",
     updated: "Mis à jour",
@@ -257,6 +259,8 @@ const WORDS = {
     today: "Today",
     tomorrow: "Tomorrow",
     noData: "No vigilance data",
+    unavailable: "currently unavailable",
+    unreachable: "Météo-France unreachable since %s",
     noEntity: "Set a vigilance sensor in the card configuration.",
     expired: "Outdated bulletin",
     updated: "Updated",
@@ -527,6 +531,14 @@ class MeteoFranceVigilanceCard extends HTMLElement {
       return null;
     }
 
+    // Un capteur indisponible n'a plus d'attributs : ni département, ni
+    // entrée. Le résoudre quand même donnait « Vigilance undefined » sur un
+    // seul jour vide. _render le dit en clair à la place.
+    if (!base.attributes.entry_id && ["unavailable", "unknown"].includes(base.state)) {
+      this._resolved = null;
+      return null;
+    }
+
     const entryId = base.attributes.entry_id;
     const department = base.attributes.department;
 
@@ -678,8 +690,20 @@ class MeteoFranceVigilanceCard extends HTMLElement {
     }
 
     if (!resolved) {
+      const base = this._hass.states[this._config.entity];
+      // Le capteur existe mais ne sait rien : Météo France injoignable depuis
+      // plus longtemps que le dernier bulletin ne vaut, ou intégration en
+      // cours de démarrage. Rien de connu n'atteint l'orange : `alert_only`
+      // efface la carte, comme par temps calme.
+      const down = Boolean(base);
+      if (down && this._config.alert_only && !this.preview) {
+        this.style.display = "none";
+        return;
+      }
       this.style.display = "";
-      this._parts.error.textContent = `${this._config.entity} — ${words(this._hass).noData}`;
+      this._parts.error.textContent = down
+        ? `${base.attributes.friendly_name || this._config.entity} : ${words(this._hass).unavailable}`
+        : `${this._config.entity} : ${words(this._hass).noData}`;
       this._parts.error.style.display = "";
       this._parts.body.style.display = "none";
       return;
@@ -711,15 +735,27 @@ class MeteoFranceVigilanceCard extends HTMLElement {
     updater();
 
     // La date d'émission est la même pour toutes les périodes : lue une fois.
-    const stamp =
-      this._config.show_update_time &&
-      this._state(resolved, this._periods()[0])?.attributes.update_time;
-    this._parts.foot.textContent = stamp
-      ? `${words(this._hass).updated} ${new Date(stamp).toLocaleString(
-          this._hass.locale?.language || "fr",
-          { dateStyle: "short", timeStyle: "short" }
-        )}`
-      : "";
+    const first = this._state(resolved, this._periods()[0])?.attributes || {};
+    const stamp = this._config.show_update_time && first.update_time;
+    // Météo France ne répond plus : le bulletin affiché est le dernier reçu.
+    // Dit même sans l'heure de mise à jour : c'est ce qui explique qu'il ne
+    // change pas.
+    const since = first.unreachable_since;
+    const t = words(this._hass);
+    this._parts.foot.textContent = [
+      stamp && `${t.updated} ${this._when(stamp)}`,
+      since && t.unreachable.replace("%s", this._when(since, true)),
+    ].filter(Boolean).join("\n");
+  }
+
+  /** Date et heure courtes ; l'heure seule si `sameDay` et c'est aujourd'hui. */
+  _when(moment, sameDay = false) {
+    const date = new Date(moment);
+    const today = date.toDateString() === new Date().toDateString();
+    return date.toLocaleString(this._hass.locale?.language || "fr", {
+      ...(sameDay && today ? {} : { dateStyle: "short" }),
+      timeStyle: "short",
+    });
   }
 
   _defaultTitle(resolved) {
@@ -1702,7 +1738,7 @@ class MeteoFranceVigilanceCard extends HTMLElement {
       .empty, .comment, .foot, .tl-quiet {
         font-size: 0.8em; color: var(--secondary-text-color);
       }
-      .foot:not(:empty) { padding-top: 10px; text-align: right; }
+      .foot:not(:empty) { padding-top: 10px; text-align: right; white-space: pre-line; }
 
       /* ── Disposition : duo ──────────────────────────────────────────── */
       .grid {

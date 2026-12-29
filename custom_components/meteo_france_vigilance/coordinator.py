@@ -16,7 +16,7 @@ import random
 from typing import Any, Final
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import CALLBACK_TYPE, HomeAssistant
+from homeassistant.core import CALLBACK_TYPE, HassJob, HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -36,6 +36,8 @@ from .const import (
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
     EXPIRED_RETRY_WINDOW,
+    FAILURE_RETRY_WINDOW,
+    KEEP_WITHOUT_VALIDITY,
     PERIODS,
     SUPPORTED_VIGILANCE_VERSION,
     UNKNOWN_PHENOMENON,
@@ -79,9 +81,56 @@ class VigilanceData:
     departments: dict[str, dict[str, dict[str, Any]]] = field(default_factory=dict)
     maps: dict[str, bytes | None] = field(default_factory=dict)
     maps_updated: dict[str, datetime | None] = field(default_factory=dict)
+    # Domaine → depuis quand Météo France ne répond plus pour lui. Absent
+    # quand la dernière interrogation a réussi : ce qui est affiché est alors
+    # le bulletin du moment, et non le dernier reçu.
+    unreachable_since: dict[str, datetime] = field(default_factory=dict)
 
 
-class VigilanceCoordinator(DataUpdateCoordinator[VigilanceData]):
+class FailureRetryMixin:
+    """Réessayer vite après un échec, au lieu d'attendre l'intervalle.
+
+    Le client HTTP retente quelques secondes, pas plus. Une coupure de
+    Météo France un peu plus longue, tombée au moment d'un cycle, faisait donc
+    attendre le cycle suivant : une demi-heure pour quinze secondes de panne.
+    Après un échec, un nouvel essai est tiré à un instant aléatoire des cinq
+    minutes qui suivent, puis à nouveau tant que l'échec dure. Le hasard évite
+    que toutes les installations, en échec au même moment, relancent le
+    service à la même seconde quand il revient. Une réussite le désarme.
+
+    Rien n'est programmé avant la première réussite : un démarrage en échec
+    est repris par Home Assistant, qui recrée alors le coordinateur.
+    """
+
+    hass: HomeAssistant
+    data: VigilanceData | None
+    _failure_retry_unsub: CALLBACK_TYPE | None = None
+
+    def _schedule_failure_retry(self) -> None:
+        """Programmer un nouvel essai, s'il n'y en a pas déjà un."""
+        if self.data is None or self._failure_retry_unsub is not None:
+            return
+
+        async def _retry(_now: datetime) -> None:
+            self._failure_retry_unsub = None
+            await self.async_request_refresh()  # type: ignore[attr-defined]
+
+        delay = random.uniform(0, FAILURE_RETRY_WINDOW)
+        _LOGGER.debug("Échec de la mise à jour, nouvel essai dans %.0f s", delay)
+        # Annulé à l'arrêt de Home Assistant, comme son propre minuteur de
+        # rafraîchissement.
+        self._failure_retry_unsub = async_call_later(
+            self.hass, delay, HassJob(_retry, cancel_on_shutdown=True)
+        )
+
+    def _cancel_failure_retry(self) -> None:
+        """Désarmer le nouvel essai, s'il y en a un."""
+        if self._failure_retry_unsub is not None:
+            self._failure_retry_unsub()
+            self._failure_retry_unsub = None
+
+
+class VigilanceCoordinator(FailureRetryMixin, DataUpdateCoordinator[VigilanceData]):
     """Interroge Météo France et distribue le résultat aux entités."""
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
@@ -110,6 +159,11 @@ class VigilanceCoordinator(DataUpdateCoordinator[VigilanceData]):
         self._maps_stamp: str | None = None
         # Rattrapage d'un bulletin périmé — voir _schedule_expired_retry.
         self._expired_retry_unsub: CALLBACK_TYPE | None = None
+        # La dernière réponse reçue, et quand : c'est elle qui reste affichée
+        # quand Météo France ne répond plus. Voir _keep_last_bulletin.
+        self._last_payload: dict[str, Any] | None = None
+        self._last_payload_at: datetime | None = None
+        self._unreachable_since: datetime | None = None
         # Nouveautés de l'API déjà signalées (version, phénomène, couleur) :
         # un avertissement par nouveauté et par session, pas un par cycle.
         self._reported_novelties: set[str] = set()
@@ -167,7 +221,19 @@ class VigilanceCoordinator(DataUpdateCoordinator[VigilanceData]):
             # entités indisponibles en boucle sur une clé périmée.
             raise ConfigEntryAuthFailed(str(err)) from err
         except VigilanceApiError as err:
-            raise UpdateFailed(str(err)) from err
+            self._schedule_failure_retry()
+            return self._keep_last_bulletin(err)
+
+        self._cancel_failure_retry()
+
+        if self._unreachable_since is not None:
+            _LOGGER.info(
+                "Météo France répond de nouveau (injoignable depuis %s)",
+                dt_util.as_local(self._unreachable_since).strftime("%d/%m %H:%M"),
+            )
+            self._unreachable_since = None
+        self._last_payload = payload
+        self._last_payload_at = dt_util.utcnow()
 
         self._check_key_expiry()
         data = self._parse(payload)
@@ -180,9 +246,46 @@ class VigilanceCoordinator(DataUpdateCoordinator[VigilanceData]):
         self._schedule_expired_retry(data)
         return data
 
+    def _keep_last_bulletin(self, err: VigilanceApiError) -> VigilanceData:
+        """Garder le dernier bulletin reçu quand Météo France ne répond pas.
+
+        Une coupure de quelques minutes rendait toutes les entités
+        indisponibles : la carte perdait ses deux jours et son titre, alors que
+        le bulletin de 6 h valait toujours. Le dernier reçu reste donc affiché
+        tant que sa validité court, relu à l'heure qu'il est : une période
+        dépassée entre-temps est dite périmée, comme d'habitude. Au-delà, il
+        ne dit plus rien d'actuel, et les entités deviennent indisponibles.
+
+        `unreachable_since` le dit aux capteurs, pour la carte et pour les
+        automatisations : ce n'est pas le bulletin du moment, mais le dernier
+        connu.
+        """
+        now = dt_util.utcnow()
+        payload = self._last_payload
+        data = self._parse(payload) if payload is not None else None
+        if data is None or not _still_valid(data, self._last_payload_at, now):
+            raise UpdateFailed(str(err)) from err
+
+        if self._unreachable_since is None:
+            self._unreachable_since = now
+            _LOGGER.warning(
+                "Météo France injoignable, le dernier bulletin reçu reste "
+                "affiché tant qu'il est valide : %s",
+                err,
+            )
+        else:
+            _LOGGER.debug("Météo France toujours injoignable : %s", err)
+
+        data.maps = dict(self._maps)
+        data.maps_updated = dict(self._maps_updated)
+        data.unreachable_since = dict.fromkeys(self.domains, self._unreachable_since)
+        self._schedule_expired_retry(data)
+        return data
+
     async def async_shutdown(self) -> None:
-        """Annuler le rattrapage en attente avec le coordinateur."""
+        """Annuler les rattrapages en attente avec le coordinateur."""
         self._cancel_expired_retry()
+        self._cancel_failure_retry()
         await super().async_shutdown()
 
     # ── Bulletin périmé ───────────────────────────────────────────────────────
@@ -502,6 +605,20 @@ def _phenomenon_state(item: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _still_valid(
+    data: VigilanceData, received: datetime | None, now: datetime
+) -> bool:
+    """Le bulletin vaut-il encore pour maintenant ou pour plus tard ?
+
+    Sa dernière période (demain) dit jusqu'à quand. Sans aucune fin lisible,
+    il est gardé un temps borné après sa réception.
+    """
+    ends = [info.end_time for info in data.periods.values() if info.end_time]
+    if ends:
+        return max(ends) > now
+    return received is not None and now - received < KEEP_WITHOUT_VALIDITY
+
+
 def _find_period(periods: list[dict[str, Any]], echeance: str) -> dict[str, Any] | None:
     """La période demandée, retrouvée par son échéance.
 
@@ -532,4 +649,10 @@ def _as_int(value: Any) -> int | None:
         return None
 
 
-__all__ = ["COLORS", "PeriodInfo", "VigilanceCoordinator", "VigilanceData"]
+__all__ = [
+    "COLORS",
+    "FailureRetryMixin",
+    "PeriodInfo",
+    "VigilanceCoordinator",
+    "VigilanceData",
+]

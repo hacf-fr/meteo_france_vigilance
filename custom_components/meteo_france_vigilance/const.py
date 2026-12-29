@@ -9,6 +9,7 @@ faire tomber la mise à jour.
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Any, Final
 
 DOMAIN: Final = "meteo_france_vigilance"
@@ -79,6 +80,17 @@ MAX_SCAN_INTERVAL: Final = 720
 # le même constat à la même heure : le hasard étale leurs appels au lieu de
 # faire pilonner l'API par des milliers de clients à la même seconde.
 EXPIRED_RETRY_WINDOW: Final = 30 * 60
+
+# Après un échec, un nouvel essai est tiré à un instant aléatoire de cette
+# fenêtre (secondes), plutôt que d'attendre l'intervalle complet : une coupure
+# de quelques secondes ne coûte plus une demi-heure. Le hasard étale les appels
+# des installations qui ont toutes échoué en même temps.
+FAILURE_RETRY_WINDOW: Final = 5 * 60
+
+# Météo France injoignable : le dernier bulletin reçu reste affiché tant que sa
+# validité court encore. Un bulletin qui ne dit pas jusqu'à quand il vaut est
+# gardé ce temps-là après sa réception, pas au-delà.
+KEEP_WITHOUT_VALIDITY: Final = timedelta(hours=24)
 
 # ── Frontend ──────────────────────────────────────────────────────────────────
 # La carte voyage avec le composant : une installation HACS ne copie que

@@ -32,6 +32,11 @@ async def async_get_config_entry_diagnostics(
             "last_update_success": coordinator.last_update_success,
             "domains": sorted(data.departments) if data else None,
             "update_time": str(data.update_time) if data and data.update_time else None,
+            # Les domaines affichés sur le dernier bulletin reçu, faute de
+            # réponse de Météo France.
+            "unreachable_since": (
+                {k: str(v) for k, v in data.unreachable_since.items()} if data else None
+            ),
             # Les octets des vignettes n'ont rien à faire dans un rapport :
             # seul compte de savoir lesquelles sont présentes.
             "maps": {k: bool(v) for k, v in data.maps.items()} if data else None,

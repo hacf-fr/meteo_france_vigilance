@@ -183,6 +183,11 @@ class VigilanceSensor(VigilanceEntity, SensorEntity):
             self._code
         )
         attributes["update_time"] = data.update_time if data else None
+        # Rempli quand Météo France ne répond plus : le bulletin affiché est
+        # alors le dernier reçu, gardé tant qu'il est valide.
+        attributes["unreachable_since"] = (
+            data.unreachable_since.get(self._code) if data else None
+        )
         attributes["global_color_id"] = data.global_max_color_id if data else None
         attributes["entry_id"] = self._entry.entry_id
         # Ce que lisaient les modèles du capteur command_line, à l'identique :

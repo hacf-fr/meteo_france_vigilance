@@ -169,6 +169,7 @@ lisible dans une automatisation (`to: "red"`) comme dans l'historique.
 | `phenomena` | Tous les phénomènes du bulletin, du plus grave au moins grave |
 | `alerts` | Les seuls phénomènes orange ou rouges |
 | `expired` | Le bulletin affiché n'est plus dans sa période de validité |
+| `unreachable_since` | Météo France ne répond plus depuis cette date : le bulletin affiché est le dernier reçu. Vide quand tout va bien |
 | `begin_time`, `end_time`, `update_time` | Bornes de validité et date d'émission |
 | `comment` | Le commentaire national de la carte |
 | `today`, `tomorrow` | Les mêmes listes, sous la forme exacte du capteur `command_line` du montage HACF |
@@ -339,6 +340,19 @@ développement → Actions**, sous le nom **Rafraîchir**.
 > même constat à la même heure, au lieu de solliciter l'API Météo France à la
 > même seconde. Si le bulletin n'est toujours pas réémis, le cycle suivant
 > retire au sort.
+
+> **Météo France injoignable** : une coupure du service ne vide plus les
+> capteurs. Le dernier bulletin reçu reste affiché tant que sa validité court
+> (jusqu'à la fin de la période « demain »), et l'attribut `unreachable_since`
+> dit depuis quand le service ne répond plus. Une période dépassée entre-temps
+> passe en `expired`, comme d'habitude. Au-delà de la validité, les capteurs
+> deviennent indisponibles. Outre-mer, chaque territoire garde le sien, jusqu'à
+> sa fin de validité, ou 24 heures s'il n'en publie pas.
+>
+> Après un échec, le composant n'attend pas l'intervalle complet : il retente
+> à un instant **aléatoire dans les 5 minutes**, et recommence tant que
+> l'échec dure. Une coupure de quelques secondes ne laisse donc plus la carte
+> figée pendant une demi-heure.
 
 ---
 
@@ -534,6 +548,9 @@ actions:
 * **Bulletin périmé signalé** (`expired`) : une carte hors de sa validité
   annonce « vert » alors qu'une alerte est en cours — le défaut à l'origine de
   tous les contournements publiés sur le forum HACF.
+* **Une coupure de Météo France ne vide plus la carte** : le dernier bulletin
+  reçu reste affiché tant qu'il est valide, et la carte dit depuis quand le
+  service ne répond plus.
 * **Nouveaux essais dans le client HTTP**, plus dans une boucle `while` de
   shell ni dans une automatisation toutes les 5 minutes.
 * **Vignettes en mémoire** : plus rien n'est écrit dans `www/`, donc plus rien

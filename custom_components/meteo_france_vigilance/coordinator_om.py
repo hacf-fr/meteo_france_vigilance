@@ -22,6 +22,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
 
 from .api import VigilanceApiError
 from .api_om import VigilanceOmApi
@@ -32,13 +33,14 @@ from .const import (
     CYCLONE_PHASES,
     DEFAULT_SCAN_INTERVAL,
     DOMAIN,
+    KEEP_WITHOUT_VALIDITY,
     UNKNOWN_PHENOMENON,
     basin_has_cyclone,
     basin_scale,
     scale_color,
     scale_phenomenon,
 )
-from .coordinator import PeriodInfo, VigilanceData
+from .coordinator import FailureRetryMixin, PeriodInfo, VigilanceData
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -48,7 +50,7 @@ _LOGGER = logging.getLogger(__name__)
 OM_PERIOD = "today"
 
 
-class VigilanceOmCoordinator(DataUpdateCoordinator[VigilanceData]):
+class VigilanceOmCoordinator(FailureRetryMixin, DataUpdateCoordinator[VigilanceData]):
     """Interroge la vigilance outre-mer et distribue le résultat."""
 
     def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
@@ -63,6 +65,10 @@ class VigilanceOmCoordinator(DataUpdateCoordinator[VigilanceData]):
         self._labels: dict[str, dict[int, str]] = {}
         # Les nouveautés déjà signalées, pour ne les dire qu'une fois.
         self._reported: set[str] = set()
+        # Par bassin : le dernier bulletin reçu et quand, puis depuis quand le
+        # service ne répond plus pour lui. Voir _kept.
+        self._last: dict[str, tuple[dict[str, dict[str, Any]], datetime]] = {}
+        self._unreachable_since: dict[str, datetime] = {}
 
         super().__init__(
             hass,
@@ -86,11 +92,40 @@ class VigilanceOmCoordinator(DataUpdateCoordinator[VigilanceData]):
 
         data = VigilanceData()
         failures: list[str] = []
+        now = dt_util.utcnow()
         for code, result in zip(self.basins, results):
             if isinstance(result, Exception):
-                failures.append(f"{code} : {result}")
+                kept = self._kept(code, now)
+                if kept is None:
+                    failures.append(f"{code} : {result}")
+                    continue
+                if code not in self._unreachable_since:
+                    self._unreachable_since[code] = now
+                    _LOGGER.warning(
+                        "Vigilance outre-mer injoignable pour %s, le dernier "
+                        "bulletin reçu reste affiché tant qu'il est valide : %s",
+                        code,
+                        result,
+                    )
+                data.departments[code] = kept
+                data.unreachable_since[code] = self._unreachable_since[code]
                 continue
+            if since := self._unreachable_since.pop(code, None):
+                _LOGGER.info(
+                    "Vigilance outre-mer de nouveau joignable pour %s "
+                    "(injoignable depuis %s)",
+                    code,
+                    dt_util.as_local(since).strftime("%d/%m %H:%M"),
+                )
+            self._last[code] = (result, now)
             data.departments[code] = result
+
+        # Un territoire en échec suffit à réessayer vite : c'est lui qui
+        # affiche un bulletin figé, ou plus rien.
+        if any(isinstance(result, Exception) for result in results):
+            self._schedule_failure_retry()
+        else:
+            self._cancel_failure_retry()
 
         # Tous les bassins en échec : c'est le service qui ne répond pas, et
         # les entités doivent le dire. Un seul en échec laisse les autres à
@@ -102,6 +137,27 @@ class VigilanceOmCoordinator(DataUpdateCoordinator[VigilanceData]):
 
         data.periods[OM_PERIOD] = PeriodInfo(echeance="J")
         return data
+
+    async def async_shutdown(self) -> None:
+        """Annuler le nouvel essai en attente avec le coordinateur."""
+        self._cancel_failure_retry()
+        await super().async_shutdown()
+
+    def _kept(self, code: str, now: datetime) -> dict[str, dict[str, Any]] | None:
+        """Le dernier bulletin reçu pour un bassin, s'il vaut encore.
+
+        Comme en métropole : une coupure du service ne doit pas vider la carte
+        tant que le dernier bulletin reçu court encore. Sa fin de validité le
+        dit ; sans elle, il est gardé un temps borné après sa réception.
+        """
+        last = self._last.get(code)
+        if last is None:
+            return None
+        result, received = last
+        end = result.get(OM_PERIOD, {}).get("end_time")
+        if end is not None:
+            return result if end > now else None
+        return result if now - received < KEEP_WITHOUT_VALIDITY else None
 
     async def _async_basin(self, code: str) -> dict[str, dict[str, Any]]:
         """La vigilance d'un bassin, sous la forme que lisent les capteurs."""
